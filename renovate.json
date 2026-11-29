@@ -151,6 +151,19 @@
       "minimumGroupSize": 2
     },
     {
+      "description": "Intel Device Plugins Group",
+      "group": {
+        "commitMessageTopic": "{{{groupName}}} group"
+      },
+      "groupName": "Intel Device Plugins",
+      "groupSlug": "intel-device-plugins",
+      "matchPackageNames": [
+        "intel-device-plugins-operator",
+        "intel/intel-device-plugins-for-kubernetes"
+      ],
+      "minimumGroupSize": 2
+    },
+    {
       "description": "Kustomize Group",
       "group": {
         "commitMessageTopic": "{{{groupName}}} group"
