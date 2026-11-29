@@ -46,6 +46,10 @@ spec:
             # BookOrbit uploads large book files; do not buffer/inspect upload bodies.
             - SecRule REQUEST_METHOD "@streq POST" "id:100012,phase:1,pass,nolog,chain"
             - SecRule REQUEST_FILENAME "@rx ^/api/v1/libraries/[0-9]+/upload$" "ctl:requestBodyAccess=Off"
+            # BookOrbit uploads to existing books fail Coraza body inspection (unexpected EOF, HTTP 413).
+            - SecRule REQUEST_METHOD "@streq POST" "id:100035,phase:1,pass,nolog,chain"
+            - SecRule REQUEST_HEADERS:Host "@rx ^books\." "chain"
+            - SecRule REQUEST_FILENAME "@rx ^/api/v1/books/[0-9]+/files$" "ctl:requestBodyAccess=Off"
             # Grimmory reading progress false positive (941130: XSS attr vector - EPUB CFI paths contain .xhtml)
             - SecRule REQUEST_METHOD "@streq POST" "id:100007,phase:1,pass,nolog,chain"
             - SecRule REQUEST_FILENAME "@streq /api/v1/books/progress" "ctl:ruleRemoveById=941130"
@@ -75,6 +79,10 @@ spec:
             - SecRule REQUEST_METHOD "@streq PUT" "id:100033,phase:1,pass,nolog,chain"
             - SecRule REQUEST_HEADERS:Host "@rx ^books\." "chain"
             - SecRule REQUEST_FILENAME "@rx ^/api/v1/tts/admin/providers/[0-9]+$" "ctl:requestBodyAccess=Off"
+            # BookOrbit read-aloud re-sync: XHTML chapter names in JSON keys trip the XSS attribute rule.
+            - SecRule REQUEST_METHOD "@streq POST" "id:100034,phase:1,pass,nolog,chain"
+            - SecRule REQUEST_HEADERS:Host "@rx ^books\." "chain"
+            - SecRule REQUEST_FILENAME "@rx ^/api/v1/read-aloud-jobs/[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}/resync$" "ctl:ruleRemoveById=941130"
             # Immich Android app sends Content-Type: text/plain, which trips 920420 (content-type policy); allow it for the Immich host
             - SecRule REQUEST_HEADERS:Host "@rx ^photos\." "id:100019,phase:1,pass,nolog,ctl:ruleRemoveById=920420"
             # Grimmory reading sessions false positive (932130: RCE unix shell expr - EPUB CFI bracket notation in endLocation)
