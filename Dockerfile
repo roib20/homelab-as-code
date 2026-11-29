@@ -6,7 +6,7 @@ ARG ALPINE_VERSION=3.24.4
 # renovate: datasource=github-releases depName=opentofu/opentofu extractVersion=^v(?<version>.*)$
 ARG TOFU_VERSION=1.13.10
 # renovate: datasource=github-releases depName=gruntwork-io/terragrunt extractVersion=^v(?<version>.*)$
-ARG TERRAGRUNT_VERSION=1.2.2
+ARG TERRAGRUNT_VERSION=1.2.3
 # renovate: datasource=github-releases depName=go-task/task
 ARG TASK_VERSION=3.54.0
 # renovate: datasource=github-releases depName=siderolabs/talos
