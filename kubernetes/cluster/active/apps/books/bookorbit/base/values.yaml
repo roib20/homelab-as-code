@@ -218,7 +218,7 @@ controllers:
       edge-tts:
         image:
           repository: ghcr.io/dejavumoe/edgetts
-          tag: 1.0.3@sha256:420878ad9542bdfb01ebdf9da588645e9f375362540e1e1be0ea0ca864931691
+          tag: 1.0.4@sha256:8a2a0cf751a6891a6e51b884314e947a21b7c0c81fc4cd302c354ad92a65fddf
         env:
           API_KEY:
             valueFrom:
