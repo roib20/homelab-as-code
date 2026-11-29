@@ -6,7 +6,7 @@ resources:
 helmCharts:
   - name: bazarr
     repo: oci://oci.trueforge.org/truecharts
-    version: 26.1.5
+    version: 27.0.0
     releaseName: bazarr-hd
     namespace: servarr
     valuesFile: ../../base/values.yaml
