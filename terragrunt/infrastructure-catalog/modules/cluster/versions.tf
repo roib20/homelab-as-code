@@ -1,6 +1,6 @@
 terraform {
   # renovate: datasource=github-releases depName=opentofu/opentofu versioning=hashicorp extractVersion=^v(?<version>.*)$
-  required_version = ">= 1.13.9"
+  required_version = ">= 1.13.10"
   required_providers {
   }
 }
