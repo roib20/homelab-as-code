@@ -1,12 +1,9 @@
 ---
-redis:
-  enabled: true
-  redisUsername: default
-cnpg:
-  main:
+dependencies:
+  valkey:
+    enabled: true
+  postgresql:
     enabled: false
-    user: outline
-    database: outline
 workload:
   main:
     podSpec:
@@ -49,11 +46,6 @@ workload:
             OIDC_USERNAME_CLAIM: "preferred_username"
             OIDC_DISPLAY_NAME: "Kanidm"
             OIDC_SCOPES: "openid profile email"
-            REDIS_URL:
-              secretKeyRef:
-                expandObjectName: false
-                name: '{{ printf "%s-%s" .Release.Name "rediscreds" }}'
-                key: url
             SECRET_KEY:
               secretKeyRef:
                 expandObjectName: false

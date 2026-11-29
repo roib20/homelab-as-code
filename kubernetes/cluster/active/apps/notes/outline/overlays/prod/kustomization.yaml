@@ -62,7 +62,7 @@ patches:
         template:
           spec:
             initContainers:
-              - name: outline-system-redis-wait
+              - name: outline-system-valkey-wait
                 resources:
                   limits:
                     cpu: null

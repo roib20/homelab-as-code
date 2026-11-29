@@ -7,22 +7,25 @@ global:
     storageClass: longhorn
     pvcRetain: false
     pvcSize: 1Gi
-cnpg:
-  main:
-    enabled: false
-redis:
-  resources:
-    limits:
-      cpu: 0
-      memory: 128Mi
-    requests:
-      cpu: 15m
-      memory: 32Mi
+dependencies:
+  valkey:
+    workload:
+      main:
+        podSpec:
+          containers:
+            main:
+              resources:
+                limits:
+                  cpu: 0
+                  memory: 128Mi
+                requests:
+                  cpu: 15m
+                  memory: 32Mi
 workload:
   main:
     podSpec:
       annotations:
-        secret.reloader.stakater.com/reload: "outline-app-secrets,outline-kanidm-oauth2-credentials,outline-postgres-app,outline-rediscreds"
+        secret.reloader.stakater.com/reload: "outline-app-secrets,outline-kanidm-oauth2-credentials,outline-postgres-app,outline-valkeycreds"
       containers:
         main:
           resources:
@@ -33,5 +36,5 @@ workload:
               cpu: 10m
               memory: 224Mi
           env:
-            # Suppress the bundled CNPG Secret reference before Helm renders.
+            # Suppress the bundled PostgreSQL Secret reference before Helm renders.
             DATABASE_URL: null
