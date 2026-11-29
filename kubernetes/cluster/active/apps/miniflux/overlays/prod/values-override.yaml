@@ -2,8 +2,8 @@
 resources:
   limits:
     cpu: 0
-cnpg:
-  main:
+dependencies:
+  postgresql:
     enabled: false
 global:
   fallbackDefaults:
@@ -30,7 +30,7 @@ workload:
             ADMIN_USERNAME: ""
             BASE_URL: "https://miniflux.${FQDN_01}"
             CREATE_ADMIN: 0
-            # Suppress the bundled CNPG Secret reference before Helm renders.
+            # Suppress the bundled PostgreSQL Secret reference before Helm renders.
             DATABASE_URL: null
             DISABLE_LOCAL_AUTH: 1
             FETCH_BILIBILI_WATCH_TIME: 1
