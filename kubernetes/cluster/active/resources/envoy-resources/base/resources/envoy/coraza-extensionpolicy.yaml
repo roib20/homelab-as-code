@@ -46,6 +46,10 @@ spec:
             # BookOrbit uploads large book files; do not buffer/inspect upload bodies.
             - SecRule REQUEST_METHOD "@streq POST" "id:100012,phase:1,pass,nolog,chain"
             - SecRule REQUEST_FILENAME "@rx ^/api/v1/libraries/[0-9]+/upload$" "ctl:requestBodyAccess=Off"
+            # BookOrbit uploads to existing books fail Coraza body inspection (unexpected EOF, HTTP 413).
+            - SecRule REQUEST_METHOD "@streq POST" "id:100035,phase:1,pass,nolog,chain"
+            - SecRule REQUEST_HEADERS:Host "@rx ^books\." "chain"
+            - SecRule REQUEST_FILENAME "@rx ^/api/v1/books/[0-9]+/files$" "ctl:requestBodyAccess=Off"
             # Grimmory reading progress false positive (941130: XSS attr vector - EPUB CFI paths contain .xhtml)
             - SecRule REQUEST_METHOD "@streq POST" "id:100007,phase:1,pass,nolog,chain"
             - SecRule REQUEST_FILENAME "@streq /api/v1/books/progress" "ctl:ruleRemoveById=941130"
