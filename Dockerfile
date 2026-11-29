@@ -12,7 +12,7 @@ ARG TASK_VERSION=3.54.0
 # renovate: datasource=github-releases depName=siderolabs/talos
 ARG TALOS_VERSION=1.14.4
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
-ARG KUBECTL_VERSION=1.37.1
+ARG KUBECTL_VERSION=1.37.3
 # renovate: datasource=github-releases depName=helm/helm
 ARG HELM_VERSION=4.3.2
 # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.+)$
