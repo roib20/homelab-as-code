@@ -7,9 +7,6 @@ global:
     storageClass: longhorn
     pvcRetain: false
     pvcSize: 1Gi
-cnpg:
-  main:
-    enabled: false
 workload:
   main:
     podSpec:
@@ -65,6 +62,6 @@ workload:
             HIDE_LOGIN_FORM: 1
             SOCIAL_DEFAULT_ACCESS: 1
             SOCIAL_DEFAULT_GROUP: user
-            # Suppress the bundled CNPG Secret references before Helm renders.
+            # Suppress the bundled PostgreSQL Secret references before Helm renders.
             POSTGRES_HOST: null
             POSTGRES_PASSWORD: null
