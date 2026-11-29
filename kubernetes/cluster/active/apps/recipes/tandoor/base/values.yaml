@@ -23,8 +23,6 @@ persistence:
     type: emptyDir
     mountPath: /opt/recipes/staticfiles
 # repo-managed CNPG, not the chart's bundled DB
-cnpg:
-  main:
+dependencies:
+  postgresql:
     enabled: false
-    user: tandoor
-    database: tandoor
