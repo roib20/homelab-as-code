@@ -5,28 +5,23 @@ controllers:
       chrome:
         image:
           repository: ghcr.io/karakeep-app/karakeep-chrome
-          tag: 157.0.8103.38-r1@sha256:6c80ed470871bb8c129dc58692ca1714cddbc1392faad3ebf59aecd2e6e58eac
-        args:
-          - --disable-blink-features=AutomationControlled
-          - --disable-dev-shm-usage
-          - --disable-gpu
-          - --hide-scrollbars
-          - --window-size=1440,900
-        securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            add: []
-            drop:
-              - ALL
-          readOnlyRootFilesystem: true
-          runAsNonRoot: true
-          runAsUser: 65534
-          runAsGroup: 65534
+          tag: 157.0.8103.78-r1@sha256:00fb4fa9c37aa74c58e74d0bdd16c4e3b81dddb5f264917c879f9579c3b3ad95
+          pullPolicy: IfNotPresent
+        # The library otherwise uses TCP probes instead of the chart's /json/version spec.
+        probes:
+          liveness:
+            custom: true
+          readiness:
+            custom: true
   karakeep:
     containers:
       karakeep:
+        image:
+          # renovate: datasource=docker depName=ghcr.io/karakeep-app/karakeep
+          tag: "0.35.0"
         env:
           DB_WAL_MODE: true
+          KARAKEEP_DISABLE_PRIVILEGE_DROP: false
           S6_READ_ONLY_ROOT: 1
           S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES: 1
         securityContext:
