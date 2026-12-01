@@ -22,7 +22,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/transmute-app/transmute
-          tag: 2.1.1@sha256:87b669d835d9e68bdbc4082ab061cb361cd3ecee69c14ccfa9a3814d326b6707
+          tag: 2.2.0@sha256:7a3d167c3170804fbc04e81e1dcaa6260bf23f9d62dae5826db81490add2784d
         env:
           APP_URL: "https://convert.${FQDN_01}"
           DATA_DIR: /app/data
