@@ -6,7 +6,7 @@ resources:
 helmCharts:
   - name: tailscale-operator
     repo: oci://ghcr.io/home-operations/charts-mirror
-    version: 1.104.7
+    version: 1.106.4
     releaseName: tailscale-operator
     namespace: tailscale
     valuesFile: ../../base/values.yaml
