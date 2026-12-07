@@ -18,7 +18,7 @@ controllers:
       karakeep:
         image:
           # renovate: datasource=docker depName=ghcr.io/karakeep-app/karakeep
-          tag: "0.35.0"
+          tag: "0.36.0"
         env:
           DB_WAL_MODE: true
           KARAKEEP_DISABLE_PRIVILEGE_DROP: false
