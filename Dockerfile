@@ -2,7 +2,7 @@
 
 # Global build arguments
 # renovate: datasource=docker depName=alpine
-ARG ALPINE_VERSION=3.24.4
+ARG ALPINE_VERSION=3.25.0
 # renovate: datasource=github-releases depName=opentofu/opentofu extractVersion=^v(?<version>.*)$
 ARG TOFU_VERSION=1.13.11
 # renovate: datasource=github-releases depName=gruntwork-io/terragrunt extractVersion=^v(?<version>.*)$
