@@ -7,7 +7,7 @@ resources:
 helmCharts:
   - name: qbittorrent
     repo: oci://oci.trueforge.org/truecharts
-    version: 27.0.1
+    version: 27.1.0
     releaseName: qbittorrent
     namespace: qbittorrent
     valuesFile: ../../base/values.yaml
