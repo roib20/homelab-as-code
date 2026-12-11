@@ -13,7 +13,7 @@ patches:
 helmCharts:
   - name: homepage
     repo: oci://oci.trueforge.org/truecharts
-    version: 15.2.0
+    version: 15.3.0
     releaseName: homepage
     namespace: homepage
     valuesFile: ../../base/values.yaml
