@@ -6,7 +6,7 @@ resources:
 helmCharts:
   - name: prowlarr
     repo: oci://oci.trueforge.org/truecharts
-    version: 25.2.0
+    version: 25.3.0
     releaseName: prowlarr
     namespace: servarr
     valuesFile: ../../base/values.yaml
