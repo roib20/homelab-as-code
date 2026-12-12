@@ -52,7 +52,7 @@ controllers:
       app:
         image: &floppy-image
           repository: ghcr.io/dannyvfilms/floppy
-          tag: 26.12.5@sha256:f86335e1c0244b56cd8aea338e2f2884053466ec950d52730cc51a8b5c1bca25
+          tag: 26.12.10@sha256:df04ef1417a176eb86ff3a0e5c875c4fe167f997003c1772fd9073a19e84255e
         securityContext:
           capabilities:
             drop:
