@@ -36,6 +36,7 @@ webhook:
         name: http-gateway-api
         namespace: envoy-gateway-ingress
 auth:
+  sessionStore: memory
   oidc:
     enabled: true
     issuerUrl: "https://auth.${FQDN_01}/oauth2/openid/renovate-operator"
