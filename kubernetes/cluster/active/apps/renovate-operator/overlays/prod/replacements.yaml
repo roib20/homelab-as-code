@@ -27,6 +27,15 @@
         delimiter: "."
         index: 1
     - select:
+        kind: Deployment
+        name: renovate-operator
+      fieldPaths:
+        - spec.template.spec.containers.[name=renovate-operator].env.[name=POLICY_ALLOWED_HOSTS].value
+        - spec.template.spec.containers.[name=renovate-operator].env.[name=WEBHOOK_BASE_URL].value
+      options:
+        delimiter: "renovate."
+        index: 1
+    - select:
         kind: ConfigMap
         name: renovate-operator-oidc
       fieldPaths:
