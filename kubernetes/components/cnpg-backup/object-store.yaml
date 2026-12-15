@@ -17,7 +17,7 @@ spec:
         name: cnpg-backup-secret
         key: AWS_REGION
     data:
-      compression: lz4
+      compression: zstd
     wal:
       compression: zstd
       maxParallel: 1
