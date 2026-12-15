@@ -25,7 +25,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/zeroclaw-labs/zeroclaw
-          tag: v0.9.0-debian@sha256:4b27ab9e4d4d46c18f89dbded33880db468f49cba8c93d6d0c45bb186ed4d130
+          tag: v0.9.1-debian@sha256:77bf6f41ab19bcf03f12f66dfe0898e907b9f97c961880e1b7a17ebcd39ac425
         args:
           - daemon
         env:
