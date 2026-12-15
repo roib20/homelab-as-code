@@ -7,7 +7,7 @@ components:
   - ../../../../../../components/cnpg-backup
 helmCharts:
   - name: immich
-    repo: oci://ghcr.io/immich-app/immich-charts
+    repo: oci://ghcr.io/spyrospsarras/charts
     version: 0.13.4
     releaseName: immich
     namespace: immich
