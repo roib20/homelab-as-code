@@ -1,0 +1,49 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: audiobookshelf
+  namespace: audiobookshelf
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: Audiobookshelf
+  image:
+    url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg
+  origin: "https://abs.${FQDN_01}/login?autoLaunch=1"
+  redirectUrl:
+    - "https://abs.${FQDN_01}/auth/openid/callback"
+    - "https://abs.${FQDN_01}/auth/openid/mobile-redirect"
+    - "audiobookshelf://oauth"
+  scopeMap:
+    - group: audiobookshelf-admins
+      scopes:
+        - openid
+        - email
+        - profile
+    - group: audiobookshelf-guests
+      scopes:
+        - openid
+        - email
+        - profile
+    - group: audiobookshelf-users
+      scopes:
+        - openid
+        - email
+        - profile
+  claimMap:
+    - name: groups
+      valuesMap:
+        - group: audiobookshelf-admins
+          values:
+            - admin
+        - group: audiobookshelf-guests
+          values:
+            - guest
+        - group: audiobookshelf-users
+          values:
+            - user
+      joinStrategy: array
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true

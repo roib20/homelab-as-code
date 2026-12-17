@@ -129,3 +129,17 @@
         #   options:
         #     delimiter: "."
         #     index: 1
+- source:
+    kind: Ingress
+    name: argocd-server
+    fieldPath: spec.rules.0.host
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: argocd
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+      options:
+        delimiter: "/"
+        index: 2

@@ -1,0 +1,25 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: miniflux
+  namespace: miniflux
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: Miniflux
+  image:
+    url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/miniflux.svg
+  origin: "https://feed.${FQDN_01}"
+  redirectUrl:
+    - "https://feed.${FQDN_01}/oauth2/oidc/callback"
+  scopeMap:
+    - group: miniflux-users
+      scopes:
+        - openid
+        - email
+        - profile
+  jwtLegacyCryptoEnable: true
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true

@@ -1,0 +1,35 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: opengist
+  namespace: opengist
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: Opengist
+  image:
+    url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/opengist.svg
+  origin: "https://gist.${FQDN_01}"
+  redirectUrl:
+    - "https://gist.${FQDN_01}/oauth/openid-connect/callback"
+  scopeMap:
+    - group: opengist-admins
+      scopes:
+        - openid
+        - email
+        - profile
+        - groups
+    - group: opengist-users
+      scopes:
+        - openid
+        - email
+        - profile
+        - groups
+  supScopeMap:
+    - group: opengist-users
+      scopes:
+        - groups_name
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true

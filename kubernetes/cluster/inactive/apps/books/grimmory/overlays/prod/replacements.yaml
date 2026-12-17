@@ -22,3 +22,17 @@
       options:
         delimiter: "."
         index: 1
+- source:
+    kind: HTTPRoute
+    name: grimmory
+    fieldPath: spec.hostnames.0
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: grimmory
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+      options:
+        delimiter: "/"
+        index: 2

@@ -1,0 +1,24 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: it-tools-oidc
+  namespace: it-tools
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: it-tools
+  oidc:
+    clientIDRef:
+      name: it-tools-kanidm-oauth2-credentials
+    clientSecret:
+      name: it-tools-kanidm-oauth2-credentials
+    redirectURL: https://it-tools.${FQDN_01}/oauth2/callback
+    logoutPath: /logout
+    cookieNames:
+      accessToken: it-tools-access-token
+    provider:
+      issuer: https://auth.${FQDN_01}/oauth2/openid/it-tools
+    scopes:
+      - openid

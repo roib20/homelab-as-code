@@ -5,6 +5,7 @@ resources:
   - ../../base
   - external-secrets
   - resources/httproute.yaml
+  - resources/kanidm-oauth2.yaml
 helmCharts:
   - name: karakeep
     repo: https://karakeep-app.github.io/helm-charts

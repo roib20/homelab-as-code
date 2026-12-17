@@ -1,0 +1,24 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: omnitools-oidc
+  namespace: omnitools
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: omnitools
+  oidc:
+    clientIDRef:
+      name: omnitools-kanidm-oauth2-credentials
+    clientSecret:
+      name: omnitools-kanidm-oauth2-credentials
+    redirectURL: https://omnitools.${FQDN_01}/oauth2/callback
+    logoutPath: /logout
+    cookieNames:
+      accessToken: omnitools-access-token
+    provider:
+      issuer: https://auth.${FQDN_01}/oauth2/openid/omnitools
+    scopes:
+      - openid

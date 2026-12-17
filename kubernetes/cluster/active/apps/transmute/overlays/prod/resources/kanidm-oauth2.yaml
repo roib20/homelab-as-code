@@ -1,0 +1,25 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: transmute
+  namespace: transmute
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: Transmute
+  image:
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/transmute.svg
+  origin: "https://convert.${FQDN_01}/api/oidc/login"
+  redirectUrl:
+    - "https://convert.${FQDN_01}/api/oidc/callback"
+  allowInsecureClientDisablePkce: true
+  scopeMap:
+    - group: transmute-users
+      scopes:
+        - openid
+        - email
+        - profile
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true

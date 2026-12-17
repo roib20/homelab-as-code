@@ -45,3 +45,17 @@
       options:
         delimiter: "/"
         index: 2
+- source:
+    kind: HTTPRoute
+    name: tandoor
+    fieldPath: spec.hostnames.0
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: tandoor
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+      options:
+        delimiter: "/"
+        index: 2

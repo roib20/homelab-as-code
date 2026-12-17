@@ -1,0 +1,31 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: mealie
+  namespace: mealie
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: Mealie
+  image:
+    url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/mealie.svg
+  origin: "https://mealie.${FQDN_01}/api/auth/oauth"
+  redirectUrl:
+    - "https://mealie.${FQDN_01}/login"
+  scopeMap:
+    - group: mealie-users
+      scopes:
+        - openid
+        - email
+        - profile
+        - groups
+    - group: mealie-admins
+      scopes:
+        - openid
+        - email
+        - profile
+        - groups
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true

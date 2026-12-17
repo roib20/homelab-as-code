@@ -1,0 +1,24 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: yuvomi
+  namespace: yuvomi
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: Yuvomi
+  image:
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/yuvomi.svg
+  origin: "https://household.${FQDN_01}"
+  redirectUrl:
+    - "https://household.${FQDN_01}/api/v1/auth/oidc/callback"
+  scopeMap:
+    - group: yuvomi-users
+      scopes:
+        - openid
+        - email
+        - profile
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true

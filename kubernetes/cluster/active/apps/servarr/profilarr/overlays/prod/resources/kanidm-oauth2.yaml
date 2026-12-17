@@ -1,0 +1,24 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: profilarr
+  namespace: servarr
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  allowInsecureClientDisablePkce: true
+  displayname: Profilarr
+  image:
+    url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/profilarr.svg
+  origin: "https://profilarr.${FQDN_02}/auth/oidc/login"
+  redirectUrl:
+    - "https://profilarr.${FQDN_02}/auth/oidc/callback"
+  scopeMap:
+    - group: profilarr-users
+      scopes:
+        - openid
+        - email
+        - profile
+  preferShortUsername: true

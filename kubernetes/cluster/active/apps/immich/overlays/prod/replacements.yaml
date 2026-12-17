@@ -17,3 +17,19 @@
         name: env-vars
       fieldPaths:
         - stringData.FQDN_01
+- source:
+    kind: HTTPRoute
+    name: immich
+    fieldPath: spec.hostnames.0
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: immich
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.1
+        - spec.redirectUrl.2
+        - spec.redirectUrl.3
+      options:
+        delimiter: "/"
+        index: 2

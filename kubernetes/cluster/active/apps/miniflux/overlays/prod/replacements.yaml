@@ -78,3 +78,17 @@
         name: miniflux
       fieldPaths:
         - spec.template.spec.containers.[name=miniflux].env.[name=OAUTH2_REDIRECT_URL].value
+- source:
+    kind: HTTPRoute
+    name: miniflux
+    fieldPath: spec.hostnames.0
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: miniflux
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+      options:
+        delimiter: "/"
+        index: 2

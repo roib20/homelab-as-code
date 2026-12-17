@@ -4,6 +4,14 @@
     name: env-vars
     fieldPath: "data.FQDN_01"
   targets:
+    - select:
+        kind: ConfigMap
+        name: env-vars
+      fieldPaths:
+        - data.AUTH_HOST
+      options:
+        delimiter: "."
+        index: 1
     # HTTPRoute hostname
     - select:
         kind: HTTPRoute
@@ -13,3 +21,38 @@
       options:
         delimiter: "."
         index: 1
+- source:
+    kind: HTTPRoute
+    name: cyberchef
+    fieldPath: spec.hostnames.0
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: cyberchef
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+      options:
+        delimiter: "/"
+        index: 2
+    - select:
+        kind: SecurityPolicy
+        name: cyberchef-oidc
+      fieldPaths:
+        - spec.oidc.redirectURL
+      options:
+        delimiter: "/"
+        index: 2
+- source:
+    kind: ConfigMap
+    name: env-vars
+    fieldPath: data.AUTH_HOST
+  targets:
+    - select:
+        kind: SecurityPolicy
+        name: cyberchef-oidc
+      fieldPaths:
+        - spec.oidc.provider.issuer
+      options:
+        delimiter: "/"
+        index: 2

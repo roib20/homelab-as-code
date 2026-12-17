@@ -6,9 +6,8 @@
   targets:
     - select:
         kind: ConfigMap
-        name: flare-hosts
+        name: env-vars
       fieldPaths:
-        - data.APP_HOST
         - data.AUTH_HOST
       options:
         delimiter: "."
@@ -22,9 +21,9 @@
         delimiter: "."
         index: 1
 - source:
-    kind: ConfigMap
-    name: flare-hosts
-    fieldPath: data.APP_HOST
+    kind: HTTPRoute
+    name: flare
+    fieldPath: spec.hostnames.0
   targets:
     - select:
         kind: Deployment
@@ -45,7 +44,7 @@
         index: 2
 - source:
     kind: ConfigMap
-    name: flare-hosts
+    name: env-vars
     fieldPath: data.AUTH_HOST
   targets:
     - select:

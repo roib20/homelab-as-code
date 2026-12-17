@@ -1,0 +1,49 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: immich
+  namespace: immich
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: Noodle Gallery
+  image:
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/noodle-gallery.svg
+  origin: "https://gallery.${FQDN_01}/auth/login?autoLaunch=1"
+  redirectUrl:
+    - "app.immich:///oauth-callback"
+    - "https://gallery.${FQDN_01}/auth/login"
+    - "https://gallery.${FQDN_01}/user-settings"
+    - "https://gallery.${FQDN_01}/api/oauth/mobile-redirect"
+  scopeMap:
+    - group: immich-users
+      scopes:
+        - openid
+        - email
+        - profile
+    - group: immich-admins
+      scopes:
+        - openid
+        - email
+        - profile
+  # Claims are only checked on user creation and are not synchronized after that
+  claimMap:
+    - name: immich_role
+      valuesMap:
+        - group: immich-users
+          values:
+            - user
+        - group: immich-admins
+          values:
+            - admin
+      joinStrategy: csv
+    - name: immich_quota
+      valuesMap:
+        - group: immich-users
+          values:
+            - "10"
+      joinStrategy: csv
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true

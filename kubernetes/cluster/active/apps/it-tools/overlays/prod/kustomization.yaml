@@ -4,6 +4,8 @@ kind: Kustomization
 resources:
   - ../../base
   - resources/httproute.yaml
+  - resources/kanidm-oauth2.yaml
+  - resources/securitypolicy.yaml
 helmCharts:
   - name: it-tools
     repo: oci://oci.trueforge.org/truecharts
@@ -18,5 +20,7 @@ configMapGenerator:
   - name: env-vars
     envs:
       - /tmp/env-vars.env
+    literals:
+      - AUTH_HOST=auth.${FQDN_01}
 replacements:
   - path: replacements.yaml
