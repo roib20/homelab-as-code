@@ -14,7 +14,7 @@ spec:
   postgresql:
     pg_hba:
       - hostssl floppy floppy all scram-sha-256
-      - host floppy floppy all reject
+      - host all floppy all reject
   bootstrap:
     initdb:
       database: floppy

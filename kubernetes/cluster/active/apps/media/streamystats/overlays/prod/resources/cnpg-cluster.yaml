@@ -20,6 +20,9 @@ spec:
     size: 5Gi
     storageClass: longhorn-cnpg
   postgresql:
+    pg_hba:
+      - hostssl streamystats streamystats all scram-sha-256
+      - host all streamystats all reject
     shared_preload_libraries:
       - vchord
     extensions:

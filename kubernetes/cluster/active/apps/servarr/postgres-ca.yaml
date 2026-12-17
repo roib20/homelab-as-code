@@ -1,0 +1,17 @@
+---
+persistence:
+  postgres-ca:
+    enabled: true
+    type: secret
+    objectName: servarr-postgres-ca
+    expandObjectName: false
+    items:
+      - key: ca.crt
+        path: "ca.crt"
+    mountPath: "/postgres-ca"
+    readOnly: true
+    targetSelector:
+      main:
+        main:
+          mountPath: "/postgres-ca"
+          readOnly: true

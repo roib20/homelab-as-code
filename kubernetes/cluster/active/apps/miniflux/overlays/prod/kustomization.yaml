@@ -43,8 +43,19 @@ patches:
       spec:
         template:
           spec:
+            volumes:
+              - name: postgres-ca
+                secret:
+                  secretName: miniflux-postgres-ca
+                  items:
+                    - key: ca.crt
+                      path: "ca.crt"
             containers:
               - name: miniflux
+                volumeMounts:
+                  - name: postgres-ca
+                    mountPath: "/postgres-ca"
+                    readOnly: true
                 env:
                   - name: DATABASE_URL
                     value: null
@@ -53,6 +64,10 @@ patches:
                       secretKeyRef:
                         name: miniflux-postgres-app
                         key: uri
+                  - name: PGSSLMODE
+                    value: verify-full
+                  - name: PGSSLROOTCERT
+                    value: "/postgres-ca/ca.crt"
   - target:
       kind: ObjectStore
       name: cnpg-backups

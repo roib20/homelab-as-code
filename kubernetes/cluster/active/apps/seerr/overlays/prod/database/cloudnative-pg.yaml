@@ -10,6 +10,10 @@ spec:
     enablePodAntiAffinity: true
     topologyKey: kubernetes.io/hostname
     podAntiAffinityType: required
+  postgresql:
+    pg_hba:
+      - hostssl seerr seerr all scram-sha-256
+      - host all seerr all reject
   bootstrap:
     initdb:
       database: seerr

@@ -10,7 +10,7 @@ spec:
   postgresql:
     pg_hba:
       - hostssl romm romm all scram-sha-256
-      - host romm romm all reject
+      - host all romm all reject
   bootstrap:
     initdb:
       database: romm

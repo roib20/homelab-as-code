@@ -13,6 +13,9 @@ persistence:
   postgres-ca:
     type: secret
     name: floppy-postgres-ca
+    items:
+      - key: ca.crt
+        path: "ca.crt"
     advancedMounts:
       floppy:
         app:

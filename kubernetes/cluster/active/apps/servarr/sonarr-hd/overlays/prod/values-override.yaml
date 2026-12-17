@@ -10,43 +10,34 @@ workload:
   main:
     podSpec:
       annotations:
-        secret.reloader.stakater.com/reload: "servarr-postgres-app,servarr-secrets"
+        secret.reloader.stakater.com/reload: "servarr-postgres-app,servarr-postgres-ca,servarr-secrets"
       containers:
         main:
           env:
-            SONARR__AUTH__METHOD: External
-            SONARR__AUTH__REQUIRED: Enabled
+            PGPASSWORD:
+              secretKeyRef:
+                name: servarr-postgres-app
+                key: password
+                expandObjectName: false
+            PGSSLROOTCERT: "/postgres-ca/ca.crt"
+            PGUSER:
+              secretKeyRef:
+                name: servarr-postgres-app
+                key: user
+                expandObjectName: false
+            SONARR__APP__INSTANCENAME: Sonarr HD
+            SONARR__APP__THEME: auto
             SONARR__AUTH__APIKEY:
               secretKeyRef:
                 name: servarr-secrets
                 key: sonarr_hd_api_key
                 expandObjectName: false
-            SONARR__APP__THEME: auto
-            SONARR__APP__INSTANCENAME: Sonarr HD
-            SONARR__LOG__LEVEL: info
+            SONARR__AUTH__METHOD: External
+            SONARR__AUTH__REQUIRED: Enabled
             SONARR__LOG__ANALYTICSENABLED: false
-            SONARR__POSTGRES__HOST:
-              secretKeyRef:
-                name: servarr-postgres-app
-                key: host
-                expandObjectName: false
-            SONARR__POSTGRES__PORT:
-              secretKeyRef:
-                name: servarr-postgres-app
-                key: port
-                expandObjectName: false
-            SONARR__POSTGRES__USER:
-              secretKeyRef:
-                name: servarr-postgres-app
-                key: user
-                expandObjectName: false
-            SONARR__POSTGRES__PASSWORD:
-              secretKeyRef:
-                name: servarr-postgres-app
-                key: password
-                expandObjectName: false
-            SONARR__POSTGRES__MAINDB: sonarr-hd
-            SONARR__POSTGRES__LOGDB: sonarr-hd-log
+            SONARR__LOG__LEVEL: info
+            SONARR__POSTGRES__LOGDBCONNECTIONSTRING: "Host=servarr-postgres-rw;Database=sonarr-hd-log;SSL Mode=VerifyFull;Channel Binding=Require"
+            SONARR__POSTGRES__MAINDBCONNECTIONSTRING: "Host=servarr-postgres-rw;Database=sonarr-hd;SSL Mode=VerifyFull;Channel Binding=Require"
         exportarr:
           env:
             API_KEY:

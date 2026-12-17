@@ -13,7 +13,7 @@ controllers:
   pinepods:
     pod:
       annotations:
-        secret.reloader.stakater.com/reload: "pinepods-env,pinepods-kanidm-oauth2-credentials,pinepods-postgres-app"
+        secret.reloader.stakater.com/reload: "pinepods-env,pinepods-kanidm-oauth2-credentials,pinepods-postgres-app,pinepods-postgres-ca"
       securityContext:
         runAsUser: 0
         runAsGroup: 1000
@@ -42,30 +42,30 @@ controllers:
           repository: madeofpendletonwool/pinepods
           tag: 0.9.2@sha256:a0463a3a2d7762ba198f94c6aee8856feb0393594792ad0466ae4c170e4bb86c
         env:
+          DB_HOST:
+            valueFrom:
+              secretKeyRef:
+                name: pinepods-postgres-app
+                key: host
+          DB_NAME: pinepods_database
+          DB_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: pinepods-postgres-app
+                key: password
+          DB_PORT: "5432"
           DB_TYPE: postgresql
           DB_USER:
             valueFrom:
               secretKeyRef:
                 name: pinepods-postgres-app
                 key: user
-          DB_PASSWORD:
-            valueFrom:
-              secretKeyRef:
-                name: pinepods-postgres-app
-                key: password
-          DB_HOST:
-            valueFrom:
-              secretKeyRef:
-                name: pinepods-postgres-app
-                key: host
-          DB_PORT: "5432"
-          DB_NAME: pinepods_database
-          VALKEY_HOST: pinepods-valkey
-          VALKEY_PORT: "6379"
-          SEARCH_API_URL: "https://search.pinepods.online/api/search"
-          PEOPLE_API_URL: "https://people.pinepods.online"
           DEBUG_MODE: "false"
-          OIDC_PROVIDER_NAME: "Kanidm"
+          OIDC_ADMIN_ROLE: "pinepods-admins"
+          OIDC_AUTHORIZATION_URL: "https://auth.${FQDN_01}/ui/oauth2"
+          OIDC_BUTTON_COLOR: "#000000"
+          OIDC_BUTTON_TEXT: "Login with Kanidm"
+          OIDC_BUTTON_TEXT_COLOR: "#FFFFFF"
           OIDC_CLIENT_ID:
             valueFrom:
               secretKeyRef:
@@ -76,20 +76,24 @@ controllers:
               secretKeyRef:
                 name: pinepods-kanidm-oauth2-credentials
                 key: CLIENT_SECRET
-          OIDC_AUTHORIZATION_URL: "https://auth.${FQDN_01}/ui/oauth2"
-          OIDC_TOKEN_URL: "https://auth.${FQDN_01}/oauth2/token"
-          OIDC_USER_INFO_URL: "https://auth.${FQDN_01}/oauth2/openid/$(OIDC_CLIENT_ID)/userinfo"
-          OIDC_SCOPE: "openid email profile groups_name"
-          OIDC_NAME_CLAIM: "name"
-          OIDC_EMAIL_CLAIM: "email"
-          OIDC_USERNAME_CLAIM: "preferred_username"
-          OIDC_ROLES_CLAIM: "groups"
-          OIDC_USER_ROLE: "pinepods-users"
-          OIDC_ADMIN_ROLE: "pinepods-admins"
-          OIDC_BUTTON_TEXT: "Login with Kanidm"
-          OIDC_BUTTON_COLOR: "#000000"
-          OIDC_BUTTON_TEXT_COLOR: "#FFFFFF"
           OIDC_DISABLE_STANDARD_LOGIN: "true"
+          OIDC_EMAIL_CLAIM: "email"
+          OIDC_NAME_CLAIM: "name"
+          OIDC_PROVIDER_NAME: "Kanidm"
+          OIDC_ROLES_CLAIM: "groups"
+          OIDC_SCOPE: "openid email profile groups_name"
+          OIDC_TOKEN_URL: "https://auth.${FQDN_01}/oauth2/token"
+          OIDC_USERNAME_CLAIM: "preferred_username"
+          OIDC_USER_INFO_URL: "https://auth.${FQDN_01}/oauth2/openid/$(OIDC_CLIENT_ID)/userinfo"
+          OIDC_USER_ROLE: "pinepods-users"
+          PEOPLE_API_URL: "https://people.pinepods.online"
+          # `psycopg` supports channel binding during startup and migrations; `SQLx` only reads the TLS settings.
+          PGCHANNELBINDING: require
+          PGSSLMODE: verify-full
+          PGSSLROOTCERT: "/postgres-ca/ca.crt"
+          SEARCH_API_URL: "https://search.pinepods.online/api/search"
+          VALKEY_HOST: pinepods-valkey
+          VALKEY_PORT: "6379"
         envFrom:
           - secretRef:
               name: pinepods-env
@@ -254,6 +258,17 @@ service:
         port: 6379
 
 persistence:
+  postgres-ca:
+    type: secret
+    name: pinepods-postgres-ca
+    items:
+      - key: ca.crt
+        path: "ca.crt"
+    advancedMounts:
+      pinepods:
+        app:
+          - path: "/postgres-ca"
+            readOnly: true
   config:
     accessMode: ReadWriteOnce
     size: 1Gi
@@ -311,6 +326,11 @@ rawResources:
           enablePodAntiAffinity: true
           topologyKey: kubernetes.io/hostname
           podAntiAffinityType: required
+        postgresql:
+          pg_hba:
+            # Startup probes `postgres` before opening the application database.
+            - hostssl pinepods_database,postgres pinepods all scram-sha-256
+            - host all pinepods all reject
         bootstrap:
           initdb:
             database: pinepods_database
