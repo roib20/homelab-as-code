@@ -29,3 +29,18 @@
       options:
         delimiter: "."
         index: 1
+- source:
+    kind: HTTPRoute
+    name: seerr
+    fieldPath: spec.hostnames.0
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: seerr
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+        - spec.redirectUrl.1
+      options:
+        delimiter: "/"
+        index: 2

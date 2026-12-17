@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - ../../base
   - resources/httproute.yaml
+  - resources/kanidm-oauth2.yaml
   - resources/pvc-smb-mediadata-rox.yaml
   - resources/resource-claim-template.yaml
 patches:

@@ -1,0 +1,27 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: it-tools
+  namespace: it-tools
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: it-tools
+  image:
+    url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/it-tools.svg
+  origin: "https://it-tools.${FQDN_01}"
+  redirectUrl:
+    - "https://it-tools.${FQDN_01}/oauth2/callback"
+  scopeMap:
+    - group: tools-users
+      scopes:
+        - openid
+  # Add Envoy Gateway OIDC key aliases (client-id/client-secret) to the generated
+  # secret alongside the canonical CLIENT_ID/CLIENT_SECRET keys.
+  secretKeyAliases:
+    clientId:
+      - client-id
+    clientSecret:
+      - client-secret

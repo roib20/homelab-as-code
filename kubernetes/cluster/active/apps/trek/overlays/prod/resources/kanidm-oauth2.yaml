@@ -1,0 +1,35 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: trek
+  namespace: trek
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: TREK
+  image:
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/trek.svg
+  origin: "https://trek.${FQDN_01}/api/auth/oidc/login"
+  redirectUrl:
+    - "https://trek.${FQDN_01}/api/auth/oidc/callback"
+  scopeMap:
+    - group: trek-users
+      scopes:
+        - openid
+        - email
+        - profile
+  # TREK's OIDC_ADMIN_CLAIM/OIDC_ADMIN_VALUE compare against a single claim value.
+  # Kanidm's built-in `groups` claim carries FQDN-suffixed SPNs, so emit a dedicated
+  # trek_role claim instead: members of trek-admins get `admin`, everyone else has
+  # no value and stays a regular user.
+  claimMap:
+    - name: trek_role
+      joinStrategy: array
+      valuesMap:
+        - group: trek-admins
+          values:
+            - admin
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true

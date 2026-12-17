@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - ../../base
   - resources/httproute.yaml
+  - resources/kanidm-oauth2.yaml
 helmCharts:
   - name: it-tools
     repo: oci://oci.trueforge.org/truecharts

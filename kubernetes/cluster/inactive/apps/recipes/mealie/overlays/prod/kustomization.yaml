@@ -5,6 +5,7 @@ resources:
   - ../../base
   - resources/cnpg-cluster.yaml
   - resources/httproute.yaml
+  - resources/kanidm-oauth2.yaml
 helmCharts:
   - name: mealie
     repo: oci://oci.trueforge.org/truecharts

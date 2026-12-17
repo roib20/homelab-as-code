@@ -30,3 +30,17 @@
       options:
         delimiter: "."
         index: 1
+- source:
+    kind: HTTPRoute
+    name: floppy
+    fieldPath: spec.hostnames.0
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: floppy
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+      options:
+        delimiter: "/"
+        index: 2

@@ -1,0 +1,24 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: crumbs
+  namespace: bretzel
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: Crumbs
+  image:
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/webp/crumbs-notes.webp
+  origin: "https://crumbs.${FQDN_02}/api/auth/oauth/oidc"
+  redirectUrl:
+    - "https://crumbs.${FQDN_02}/api/auth/oauth/oidc/callback"
+  scopeMap:
+    - group: crumbs-users
+      scopes:
+        - openid
+        - email
+        - profile
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true

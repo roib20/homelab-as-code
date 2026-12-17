@@ -82,3 +82,17 @@
       options:
         delimiter: "/"
         index: 2
+- source:
+    kind: ConfigMap
+    name: renovate-operator-oidc
+    fieldPath: data.OIDC_REDIRECT_HOST
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: renovate-operator
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+      options:
+        delimiter: "/"
+        index: 2

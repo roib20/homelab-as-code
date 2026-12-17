@@ -1,0 +1,26 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: seerr
+  namespace: seerr
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: Seerr
+  image:
+    url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/seerr.svg
+  origin: "https://get.${FQDN_01}"
+  redirectUrl:
+    - "https://get.${FQDN_01}/login"
+    - "https://get.${FQDN_01}/profile/settings/linked-accounts"
+  scopeMap:
+    - group: jellyfin-users
+      scopes:
+        - openid
+        - email
+        - profile
+        - groups
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true

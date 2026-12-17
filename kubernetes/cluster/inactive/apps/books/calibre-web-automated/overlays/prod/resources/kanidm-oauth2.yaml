@@ -1,0 +1,26 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: calibre-web-automated
+  namespace: calibre
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: Calibre-Web Automated
+  image:
+    url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/calibre-web.svg
+  origin: "https://calibre.${FQDN_01}/link/generic"
+  redirectUrl:
+    - "https://calibre.${FQDN_01}/login/generic/authorized"
+  scopeMap:
+    - group: calibre-users
+      scopes:
+        - openid
+        - email
+        - profile
+        - groups_name
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true
+  allowInsecureClientDisablePkce: true

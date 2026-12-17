@@ -81,3 +81,17 @@
         name: profilarr
       fieldPaths:
         - spec.template.spec.containers.[name=profilarr].env.[name=OIDC_DISCOVERY_URL].value
+- source:
+    kind: Ingress
+    name: profilarr
+    fieldPath: spec.rules.0.host
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: profilarr
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+      options:
+        delimiter: "/"
+        index: 2

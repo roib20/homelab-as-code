@@ -37,3 +37,17 @@
         name: bookorbit
       fieldPaths:
         - spec.template.spec.initContainers.[name=bootstrap-oidc].env.[name=FQDN_01].value
+- source:
+    kind: HTTPRoute
+    name: bookorbit
+    fieldPath: spec.hostnames.0
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: bookorbit
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+      options:
+        delimiter: "/"
+        index: 2

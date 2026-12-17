@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - argocd-server-tls.yaml
   - argocd-server-webhook.yaml
+  - kanidm-oauth2.yaml

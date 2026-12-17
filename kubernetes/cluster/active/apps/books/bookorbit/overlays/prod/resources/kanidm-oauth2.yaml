@@ -1,0 +1,82 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: bookorbit
+  namespace: bookorbit
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: BookOrbit
+  image:
+    url: https://cdn.jsdelivr.net/gh/selfhst/icons/webp/bookorbit.webp
+  origin: "https://books.${FQDN_01}"
+  redirectUrl:
+    - "https://books.${FQDN_01}/oauth2-callback"
+    - "bookorbit://oauth2-callback"
+  scopeMap:
+    - group: bookorbit-users
+      scopes:
+        - openid
+        - email
+        - profile
+  # BookOrbit grants one permission per OIDC group-claim value. Instead of one
+  # Kanidm group per permission, emit every admin permission as values of a single
+  # custom claim for members of bookorbit-admins. BookOrbit reads this claim
+  # (claim_mapping.groups = bookorbit_permissions) and maps each value 1:1 to the
+  # matching Permission. Values are the exact BookOrbit Permission enum names.
+  claimMap:
+    - name: bookorbit_permissions
+      joinStrategy: array
+      valuesMap:
+        - group: bookorbit-admins
+          values:
+            - library_download
+            - library_upload
+            - library_edit_metadata
+            - library_delete_books
+            - library_merge_books
+            - library_generate_read_aloud
+            - library_generate_story_guide
+            - book_dock_access
+            - book_request_access
+            - kobo_sync
+            - koreader_sync
+            - hardcover_sync
+            - readwise_sync
+            - storygraph_sync
+            - opds_access
+            - api_keys
+            - email_send
+            - manage_email
+            - manage_libraries
+            - manage_metadata_config
+            - manage_icons
+            - manage_app_settings
+            - manage_book_dock
+            - manage_book_requests
+            - book_request_auto_approve
+            - book_request_self_fulfill
+            - manage_users
+            - view_user_activity
+            - view_audit_log
+            - notification_access
+        # Baseline permissions for all members (bookorbit-users): download +
+        # device/access sync. Kanidm merges claim values across groups, so admins
+        # (members of both groups) still receive the full set above.
+        - group: bookorbit-users
+          values:
+            - library_download
+            - book_request_access
+            - kobo_sync
+            - koreader_sync
+            - hardcover_sync
+            - readwise_sync
+            - storygraph_sync
+            - opds_access
+            - book_request_auto_approve
+            - book_request_self_fulfill
+            - notification_access
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true

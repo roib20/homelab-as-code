@@ -36,3 +36,17 @@
       options:
         delimiter: "."
         index: 1
+- source:
+    kind: Ingress
+    name: crumbs
+    fieldPath: spec.rules.0.host
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: crumbs
+      fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+      options:
+        delimiter: "/"
+        index: 2

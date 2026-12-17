@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - ../../base
   - resources/httproute.yaml
+  - resources/kanidm-oauth2.yaml
 helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm

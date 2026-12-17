@@ -1,0 +1,38 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: argocd
+  namespace: argocd
+spec:
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  displayname: Argo CD
+  image:
+    url: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/argo-cd.svg
+  origin: "https://argocd.${FQDN_02}"
+  redirectUrl:
+    # - "https://argocd.${FQDN_02}/api/dex/callback"
+    - "https://argocd.${FQDN_02}/auth/callback"
+    - "argocd://auth/callback"
+  scopeMap:
+    - group: argocd-admins
+      scopes:
+        - openid
+        - email
+        - profile
+        - groups_name
+    - group: argocd-users
+      scopes:
+        - openid
+        - email
+        - profile
+        - groups_name
+  # Use the 'name' attribute instead of 'spn' for the preferred_username.
+  preferShortUsername: true
+  # Label the generated secret so Argo CD watches it and resolves
+  # $argocd-kanidm-oauth2-credentials:<key> references in oidc.config.
+  secretTemplate:
+    labels:
+      app.kubernetes.io/part-of: argocd
