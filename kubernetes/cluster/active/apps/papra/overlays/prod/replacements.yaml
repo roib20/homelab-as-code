@@ -16,27 +16,18 @@
     # Build auth host used by OIDC discovery URL
     - select:
         kind: ConfigMap
-        name: papra-oidc
+        name: env-vars
       fieldPaths:
         - data.AUTH_HOST
       options:
         delimiter: "."
         index: 1
-    # Build papra host used by APP_BASE_URL and KanidmOAuth2Client
-    - select:
-        kind: ConfigMap
-        name: papra-oidc
-      fieldPaths:
-        - data.PAPRA_HOST
-      options:
-        delimiter: "."
-        index: 1
 - source:
     kind: ConfigMap
-    name: papra-oidc
+    name: env-vars
     fieldPath: "data.AUTH_HOST"
   targets:
-    # Auth host in AUTH_PROVIDERS_CUSTOMS JSON ($(CLIENT_ID) expands to secret value at runtime)
+    # Auth host in AUTH_PROVIDERS_CUSTOMS JSON
     - select:
         kind: Deployment
         name: papra
@@ -46,9 +37,9 @@
         delimiter: "/"
         index: 2
 - source:
-    kind: ConfigMap
-    name: papra-oidc
-    fieldPath: "data.PAPRA_HOST"
+    kind: HTTPRoute
+    name: papra
+    fieldPath: spec.hostnames.0
   targets:
     # APP_BASE_URL hostname
     - select:

@@ -23,16 +23,12 @@ configMapGenerator:
   - name: env-vars
     envs:
       - /tmp/env-vars.env
+    literals:
+      - AUTH_HOST=auth.${FQDN_01}
   - name: flare-bootstrap
     files:
       - files/bootstrap.sql
       - files/init.sh
-    options:
-      disableNameSuffixHash: true
-  - name: flare-hosts
-    literals:
-      - APP_HOST=flare.${FQDN_01}
-      - AUTH_HOST=auth.${FQDN_01}
     options:
       disableNameSuffixHash: true
 replacements:

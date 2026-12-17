@@ -20,11 +20,7 @@ configMapGenerator:
   - name: env-vars
     envs:
       - /tmp/env-vars.env
-  - name: papra-oidc
     literals:
       - AUTH_HOST=auth.${FQDN_01}
-      - PAPRA_HOST=papra.${FQDN_01}
-    options:
-      disableNameSuffixHash: true
 replacements:
   - path: replacements.yaml
