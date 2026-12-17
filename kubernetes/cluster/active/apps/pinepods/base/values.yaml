@@ -305,6 +305,7 @@ rawResources:
       apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
       spec:
+        imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
         instances: 1
         affinity:
           enablePodAntiAffinity: true
