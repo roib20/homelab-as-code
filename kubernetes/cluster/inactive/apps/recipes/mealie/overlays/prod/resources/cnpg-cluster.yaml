@@ -4,6 +4,7 @@ kind: Cluster
 metadata:
   name: mealie-postgres
 spec:
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
   instances: 2
   primaryUpdateMethod: switchover
   affinity:
