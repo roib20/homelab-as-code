@@ -254,21 +254,20 @@ server:
           storage:
             size: 20Gi
             storageClass: longhorn-cnpg
-          imageName: ghcr.io/cloudnative-pg/postgresql:18.4-standard-trixie
+          imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
           postgresql:
             pg_hba:
               - hostssl immich immich all scram-sha-256
               - host immich immich all reject
             shared_preload_libraries:
-              - "vchord.so"
+              - vchord
             extensions:
+              - name: pgvector
+                image:
+                  reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-18-trixie
               - name: vchord
                 image:
-                  reference: ghcr.io/tensorchord/vchord-scratch:pg18-v1.1.1
-                dynamic_library_path:
-                  - /usr/lib/postgresql/18/lib
-                extension_control_path:
-                  - /usr/share/postgresql/18/
+                  reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-18
           bootstrap:
             initdb:
               database: immich
@@ -306,9 +305,10 @@ server:
           extensions:
             - ensure: present
               name: vector
+              version: 1.0.0
             - ensure: present
               name: vchord
-              version: 1.1.1
+              version: 1.5.0
             - ensure: present
               name: cube
             - ensure: present
