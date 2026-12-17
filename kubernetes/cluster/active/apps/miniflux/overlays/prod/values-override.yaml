@@ -14,7 +14,7 @@ workload:
   main:
     podSpec:
       annotations:
-        secret.reloader.stakater.com/reload: "miniflux-kanidm-oauth2-credentials,miniflux-postgres-app"
+        secret.reloader.stakater.com/reload: "miniflux-kanidm-oauth2-credentials,miniflux-postgres-app,miniflux-postgres-ca"
       containers:
         main:
           resources:
@@ -33,15 +33,14 @@ workload:
             # Suppress the bundled PostgreSQL Secret reference before Helm renders.
             DATABASE_URL: null
             DISABLE_LOCAL_AUTH: 1
+            FETCHER_ALLOW_PRIVATE_NETWORKS: 0
             FETCH_BILIBILI_WATCH_TIME: 1
             FETCH_NEBULA_WATCH_TIME: 1
             FETCH_ODYSEE_WATCH_TIME: 1
             FETCH_YOUTUBE_WATCH_TIME: 1
-            FETCHER_ALLOW_PRIVATE_NETWORKS: 0
             FORCE_REFRESH_INTERVAL: 30
             HTTPS: 1
             INTEGRATION_ALLOW_PRIVATE_NETWORKS: 1
-            POLLING_FREQUENCY: 60
             OAUTH2_CLIENT_ID:
               secretKeyRef:
                 expandObjectName: false
@@ -57,4 +56,5 @@ workload:
             OAUTH2_PROVIDER: oidc
             OAUTH2_REDIRECT_URL: "https://miniflux.${FQDN_01}/oauth2/oidc/callback"
             OAUTH2_USER_CREATION: 1
+            POLLING_FREQUENCY: 60
             RUN_MIGRATIONS: 1

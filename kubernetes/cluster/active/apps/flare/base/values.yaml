@@ -26,15 +26,15 @@ controllers:
         repository: ghcr.io/flintsh/flare
         tag: 3.1.0@sha256:138b5d525d3bf08c05e9e822066628338c6ac3c2572715eb46914a028716b765
       env:
-        HOME: /tmp
-        NODE_ENV: production
-        NEXT_TELEMETRY_DISABLED: "1"
         DATABASE_CONN_URI:
           valueFrom:
             secretKeyRef:
               name: flare-postgres-app
               key: uri
-        DATABASE_URL: "$(DATABASE_CONN_URI)?sslmode=require&sslaccept=strict&sslcert=/postgres-ca/ca.crt"
+        DATABASE_URL: "$(DATABASE_CONN_URI)?sslmode=require&sslaccept=strict&sslcert=/postgres-ca/ca.crt&channel_binding=require"
+        HOME: /tmp
+        NEXT_TELEMETRY_DISABLED: "1"
+        NODE_ENV: production
       securityContext:
         allowPrivilegeEscalation: false
         readOnlyRootFilesystem: false
@@ -54,13 +54,13 @@ controllers:
         # Kubernetes starts HTTP only after migrations and SQL bootstrap finish.
         command: ["pnpm", "start"]
         env:
-          PORT: &port 3000
-          NEXTAUTH_URL: "https://flare.${FQDN_01}"
           NEXTAUTH_SECRET:
             valueFrom:
               secretKeyRef:
                 name: flare-secrets
                 key: NEXTAUTH_SECRET
+          NEXTAUTH_URL: "https://flare.${FQDN_01}"
+          PORT: &port 3000
         probes:
           liveness:
             enabled: true

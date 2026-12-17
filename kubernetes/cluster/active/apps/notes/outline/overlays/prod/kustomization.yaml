@@ -37,16 +37,30 @@ patches:
       spec:
         template:
           spec:
+            volumes:
+              - name: postgres-ca
+                secret:
+                  secretName: outline-postgres-ca
+                  items:
+                    - key: ca.crt
+                      path: "ca.crt"
             containers:
               - name: outline
+                volumeMounts:
+                  - name: postgres-ca
+                    mountPath: "/postgres-ca"
+                    readOnly: true
                 env:
-                  - name: DATABASE_URL
-                    value: null
+                  - name: DATABASE_CONN_URI
                     valueFrom:
-                      $patch: replace
                       secretKeyRef:
                         name: outline-postgres-app
                         key: uri
+                  - name: DATABASE_URL
+                    valueFrom: null
+                    value: "$(DATABASE_CONN_URI)?sslmode=verify-full"
+                  - name: NODE_EXTRA_CA_CERTS
+                    value: "/postgres-ca/ca.crt"
   - path: patches/remove-checksum-secrets-deployment.yaml
     target:
       kind: Deployment

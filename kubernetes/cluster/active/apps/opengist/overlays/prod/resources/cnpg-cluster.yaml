@@ -14,7 +14,7 @@ spec:
   postgresql:
     pg_hba:
       - hostssl opengist opengist all scram-sha-256
-      - host opengist opengist all reject
+      - host all opengist all reject
   bootstrap:
     initdb:
       database: opengist

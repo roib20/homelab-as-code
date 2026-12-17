@@ -14,7 +14,7 @@ spec:
   postgresql:
     pg_hba:
       - hostssl bookorbit bookorbit all scram-sha-256
-      - host bookorbit bookorbit all reject
+      - host all bookorbit all reject
     extensions:
       - name: pgvector
         image:

@@ -3,25 +3,34 @@ controllers:
   frontend:
     pod:
       annotations:
-        secret.reloader.stakater.com/reload: "streamystats-postgres-app,streamystats-secrets"
+        secret.reloader.stakater.com/reload: "streamystats-postgres-app,streamystats-postgres-ca,streamystats-secrets"
     containers:
       main:
-        env:
-          DATABASE_URL:
+        env: &databaseEnv
+          DATABASE_CONN_URI:
             secretKeyRef:
               name: streamystats-postgres-app
               key: uri
+          DATABASE_URL: "$(DATABASE_CONN_URI)?sslmode=verify-full"
+          NODE_EXTRA_CA_CERTS: "/postgres-ca/ca.crt"
         envFrom:
           - secretRef:
               name: streamystats-secrets
   job-server:
     pod:
       annotations:
-        secret.reloader.stakater.com/reload: "streamystats-postgres-app"
+        secret.reloader.stakater.com/reload: "streamystats-postgres-app,streamystats-postgres-ca"
     containers:
       main:
-        env:
-          DATABASE_URL:
-            secretKeyRef:
-              name: streamystats-postgres-app
-              key: uri
+        env: *databaseEnv
+
+persistence:
+  postgres-ca:
+    type: secret
+    name: streamystats-postgres-ca
+    items:
+      - key: ca.crt
+        path: "ca.crt"
+    globalMounts:
+      - path: "/postgres-ca"
+        readOnly: true

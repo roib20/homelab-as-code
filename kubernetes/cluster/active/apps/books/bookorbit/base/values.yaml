@@ -9,7 +9,7 @@ controllers:
     strategy: Recreate
     pod:
       annotations:
-        secret.reloader.stakater.com/reload: "bookorbit-postgres-app,bookorbit-postgres-ca,bookorbit-secrets,bookorbit-kanidm-oauth2-credentials"
+        secret.reloader.stakater.com/reload: "bookorbit-kanidm-oauth2-credentials,bookorbit-postgres-app,bookorbit-postgres-ca,bookorbit-secrets"
         configmap.reloader.stakater.com/reload: "bookorbit-oidc"
       terminationGracePeriodSeconds: 60
       resourceClaims:
@@ -60,11 +60,14 @@ controllers:
             memory: 512Mi
       wait-for-postgres:
         image:
-          repository: ghcr.io/wait4x/wait4x
-          tag: 3.7.3@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff
+          repository: "ghcr.io/cloudnative-pg/postgresql"
+          tag: 18.7-minimal-trixie
+        command: ["/bin/sh", "-ec"]
         args:
-          - postgresql
-          - $(POSTGRES_URI)?sslmode=verify-full&sslrootcert=/postgres-ca/ca.crt
+          - |
+            until psql -Xw "${POSTGRES_URI}?sslmode=verify-full&sslrootcert=/postgres-ca/ca.crt&channel_binding=require&connect_timeout=10" -c "SELECT 1"; do
+              sleep 2
+            done
         env:
           POSTGRES_URI:
             valueFrom:
@@ -89,29 +92,29 @@ controllers:
           repository: ghcr.io/bookorbit/bookorbit
           tag: 3.13.0@sha256:35efa51e56a50dc37df2d864da497395f3900cf8dd747ce8d8dc12e721b3d898
         env:
-          NODE_ENV: production
-          PORT: &port 3000
+          # Public/external URL — used for OIDC redirect-URI validation
+          # (${APP_URL}/oauth2-callback), password-reset links, and Kobo endpoints.
+          # Must be the browser-facing origin, not the in-cluster Service URL.
+          APP_URL: "https://books.${FQDN_01}"
+          CLIENT_URL: "https://books.${FQDN_01}"
           # Declared first so DATABASE_URL can reference it via $(DATABASE_CONN_URI)
           DATABASE_CONN_URI:
             valueFrom:
               secretKeyRef:
                 name: bookorbit-postgres-app
                 key: uri
-          DATABASE_URL: "$(DATABASE_CONN_URI)?sslmode=verify-full&sslrootcert=/postgres-ca/ca.crt"
-          # Public/external URL — used for OIDC redirect-URI validation
-          # (${APP_URL}/oauth2-callback), password-reset links, and Kobo endpoints.
-          # Must be the browser-facing origin, not the in-cluster Service URL.
-          APP_URL: "https://books.${FQDN_01}"
-          CLIENT_URL: "https://books.${FQDN_01}"
+          DATABASE_URL: "$(DATABASE_CONN_URI)?sslmode=verify-full&sslrootcert=/postgres-ca/ca.crt&enableChannelBinding=true"
+          DISABLE_LOCAL_AUTH: "true"
+          NODE_ENV: production
+          NODE_MAX_OLD_SPACE_SIZE: "2048"
           # Kanidm (auth.${FQDN_01}) resolves to a private LAN address. In
           # production BookOrbit's SSRF guard blocks OIDC discovery to private
           # issuers, failing both the Test button and the real login flow with
           # PrivateAddressException. We trust the internal network, so allow it.
           OIDC_ALLOW_LOCAL_ISSUERS: "true"
-          PUID: "1000"
           PGID: "1000"
-          NODE_MAX_OLD_SPACE_SIZE: "2048"
-          DISABLE_LOCAL_AUTH: "true"
+          PORT: &port 3000
+          PUID: "1000"
           READ_ALOUD_WORKER_URL: "http://127.0.0.1:8787"
         envFrom:
           - secretRef:
@@ -164,17 +167,17 @@ controllers:
           repository: ghcr.io/bookorbit/bookorbit-read-aloud-worker
           tag: 3.13.0@sha256:ba21d60f228061874e53bd8f1e320ce54320d014056fa2ea7905fbb859e39a3e
         env:
-          READ_ALOUD_WORKER_HOST: "127.0.0.1"
+          LD_LIBRARY_PATH: "/vulkan"
           PORT: 8787
+          READ_ALOUD_CTC_DEVICE: webgpu
+          READ_ALOUD_LIBRARY_ROOTS: "/library"
+          READ_ALOUD_WORKER_HOST: "127.0.0.1"
           READ_ALOUD_WORKER_TOKEN:
             valueFrom:
               secretKeyRef:
                 name: bookorbit-secrets
                 key: READ_ALOUD_WORKER_TOKEN
-          READ_ALOUD_LIBRARY_ROOTS: "/library"
           READ_ALOUD_WORK_ROOT: "/data/read-aloud/jobs"
-          READ_ALOUD_CTC_DEVICE: webgpu
-          LD_LIBRARY_PATH: "/vulkan"
           VK_DRIVER_FILES: "/vulkan/intel_icd.json"
           XDG_CACHE_HOME: "/cache"
         probes:

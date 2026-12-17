@@ -13,7 +13,7 @@ controllers:
   floppy:
     pod:
       annotations:
-        secret.reloader.stakater.com/reload: "floppy-kanidm-oauth2-credentials,floppy-postgres-app,floppy-postgres-ca,floppy-app-secrets,floppy-mcp-secrets"
+        secret.reloader.stakater.com/reload: "floppy-app-secrets,floppy-kanidm-oauth2-credentials,floppy-mcp-secrets,floppy-postgres-app,floppy-postgres-ca"
       # Omnibus image (nginx+gunicorn+celery) runs as root and drops to PUID/PGID.
       securityContext:
         runAsUser: 0
@@ -22,11 +22,14 @@ controllers:
     initContainers:
       wait-for-postgres:
         image:
-          repository: ghcr.io/wait4x/wait4x
-          tag: 3.7.3@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff
+          repository: "ghcr.io/cloudnative-pg/postgresql"
+          tag: 18.7-minimal-trixie
+        command: ["/bin/sh", "-ec"]
         args:
-          - postgresql
-          - $(POSTGRES_URI)?sslmode=verify-full&sslrootcert=/postgres-ca/ca.crt
+          - |
+            until psql -Xw "${POSTGRES_URI}?sslmode=verify-full&sslrootcert=/postgres-ca/ca.crt&channel_binding=require&connect_timeout=10" -c "SELECT 1"; do
+              sleep 2
+            done
         env:
           POSTGRES_URI:
             valueFrom:
@@ -63,59 +66,10 @@ controllers:
               - SETGID
               - SETUID
         env:
-          PUID: "1000"
-          PGID: "1000"
-          TZ: Asia/Jerusalem
-          # Writable home for the app user.
-          HOME: "/tmp"
-          # Lean profile: 1 gunicorn worker, 2 threads.
-          FLOPPY_RESOURCE_TIER: minimal
-          WEB_CONCURRENCY: "1"
-          GUNICORN_THREADS: "2"
-          # Public origin (feeds ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS).
-          URLS: "https://track.${FQDN_01}"
+          ACCOUNT_DEFAULT_HTTP_PROTOCOL: https
+          ADMIN_ENABLED: "False"
           # In-cluster Service host so internal webhook callers pass ALLOWED_HOSTS.
           ALLOWED_HOSTS: "floppy-app.floppy,floppy-app.floppy.svc.cluster.local"
-          ACCOUNT_DEFAULT_HTTP_PROTOCOL: https
-          # TLS terminates at the gateway; trust the forwarded scheme.
-          USE_X_FORWARDED_PROTO: "True"
-          ADMIN_ENABLED: "False"
-          DEMO_ACCOUNT_ENABLED: "False"
-          # OIDC signup stays open; the Kanidm floppy-users group is the allowlist.
-          REGISTRATION: "True"
-          # PostgreSQL over TLS (verify-full); CA at PGSSLROOTCERT.
-          DB_HOST:
-            valueFrom:
-              secretKeyRef:
-                name: floppy-postgres-app
-                key: host
-          DB_PORT:
-            valueFrom:
-              secretKeyRef:
-                name: floppy-postgres-app
-                key: port
-          DB_NAME:
-            valueFrom:
-              secretKeyRef:
-                name: floppy-postgres-app
-                key: dbname
-          DB_USER:
-            valueFrom:
-              secretKeyRef:
-                name: floppy-postgres-app
-                key: user
-          DB_PASSWORD:
-            valueFrom:
-              secretKeyRef:
-                name: floppy-postgres-app
-                key: password
-          DB_SSL_MODE: verify-full
-          PGSSLROOTCERT: "/postgres-ca/ca.crt"
-          REDIS_URL: redis://floppy-valkey:6379
-          # $(CLIENT_ID)/$(CLIENT_SECRET)/$(AUTH_HOST) are expanded by k8s at runtime.
-          SOCIAL_PROVIDERS: allauth.socialaccount.providers.openid_connect
-          SOCIALACCOUNT_ONLY: "True"
-          REDIRECT_LOGIN_TO_SSO: "True"
           AUTH_HOST: "auth.${FQDN_01}"
           CLIENT_ID:
             valueFrom:
@@ -127,12 +81,62 @@ controllers:
               secretKeyRef:
                 name: floppy-kanidm-oauth2-credentials
                 key: CLIENT_SECRET
+          # PostgreSQL over TLS (verify-full); CA at PGSSLROOTCERT.
+          DB_HOST:
+            valueFrom:
+              secretKeyRef:
+                name: floppy-postgres-app
+                key: host
+          DB_NAME:
+            valueFrom:
+              secretKeyRef:
+                name: floppy-postgres-app
+                key: dbname
+          DB_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: floppy-postgres-app
+                key: password
+          DB_PORT:
+            valueFrom:
+              secretKeyRef:
+                name: floppy-postgres-app
+                key: port
+          DB_SSL_MODE: verify-full
+          DB_USER:
+            valueFrom:
+              secretKeyRef:
+                name: floppy-postgres-app
+                key: user
+          DEMO_ACCOUNT_ENABLED: "False"
+          # Lean profile: 1 gunicorn worker, 2 threads.
+          FLOPPY_RESOURCE_TIER: minimal
+          GUNICORN_THREADS: "2"
+          # Writable home for the app user.
+          HOME: "/tmp"
+          PGCHANNELBINDING: require
+          PGID: "1000"
+          PGSSLROOTCERT: "/postgres-ca/ca.crt"
+          PUID: "1000"
+          REDIRECT_LOGIN_TO_SSO: "True"
+          REDIS_URL: redis://floppy-valkey:6379
+          # OIDC signup stays open; the Kanidm floppy-users group is the allowlist.
+          REGISTRATION: "True"
+          SOCIALACCOUNT_ONLY: "True"
           SOCIALACCOUNT_PROVIDERS: >-
             {"openid_connect":{"OAUTH_PKCE_ENABLED":true,
             "APPS":[{"provider_id":"kanidm","name":"Kanidm",
             "client_id":"$(CLIENT_ID)","secret":"$(CLIENT_SECRET)",
             "settings":{"server_url":"https://$(AUTH_HOST)/oauth2/openid/$(CLIENT_ID)/.well-known/openid-configuration",
             "token_auth_method":"client_secret_post"}}]}}
+          # $(CLIENT_ID)/$(CLIENT_SECRET)/$(AUTH_HOST) are expanded by k8s at runtime.
+          SOCIAL_PROVIDERS: allauth.socialaccount.providers.openid_connect
+          TZ: Asia/Jerusalem
+          # Public origin (feeds ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS).
+          URLS: "https://track.${FQDN_01}"
+          # TLS terminates at the gateway; trust the forwarded scheme.
+          USE_X_FORWARDED_PROTO: "True"
+          WEB_CONCURRENCY: "1"
         envFrom:
           - secretRef:
               name: floppy-app-secrets
@@ -211,14 +215,14 @@ controllers:
             drop:
               - ALL
         env:
-          HOME: "/tmp"
-          FLOPPY_URL: http://localhost:8000
-          PORT: "8787"
           FLOPPY_TOKEN:
             valueFrom:
               secretKeyRef:
                 name: floppy-mcp-secrets
                 key: FLOPPY_TOKEN_1
+          FLOPPY_URL: http://localhost:8000
+          HOME: "/tmp"
+          PORT: "8787"
         resources:
           requests:
             cpu: 10m
@@ -229,14 +233,14 @@ controllers:
       mcp-2:
         <<: *mcp
         env:
-          HOME: "/tmp"
-          FLOPPY_URL: http://localhost:8000
-          PORT: "8788"
           FLOPPY_TOKEN:
             valueFrom:
               secretKeyRef:
                 name: floppy-mcp-secrets
                 key: FLOPPY_TOKEN_2
+          FLOPPY_URL: http://localhost:8000
+          HOME: "/tmp"
+          PORT: "8788"
 
   valkey:
     defaultContainerOptionsStrategy: merge

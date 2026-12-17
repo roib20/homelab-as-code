@@ -11,6 +11,7 @@ helmCharts:
     namespace: servarr
     valuesFile: ../../base/values.yaml
     additionalValuesFiles:
+      - "../../../postgres-ca.yaml"
       - values-override.yaml
     includeCRDs: true
 configMapGenerator:

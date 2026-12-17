@@ -12,6 +12,9 @@ spec:
         - name: postgres-ca
           secret:
             secretName: tandoor-postgres-ca
+            items:
+              - key: ca.crt
+                path: "ca.crt"
       containers:
         - name: tandoor-recipes
           # Keep the external database settings independent of chart defaults.
@@ -19,9 +22,13 @@ spec:
             - name: DB_ENGINE
               value: django.db.backends.postgresql
               valueFrom: null
-            - name: DB_OPTIONS
-              value: "{'sslmode': 'verify-full', 'sslrootcert': '/postgres-ca/ca.crt'}"
-              valueFrom: null
+            - name: PGCHANNELBINDING
+              value: require
+            # `pg_isready` in `boot.sh` and Django use `libpq`.
+            - name: PGSSLMODE
+              value: verify-full
+            - name: PGSSLROOTCERT
+              value: "/postgres-ca/ca.crt"
             - name: POSTGRES_DB
               value: null
               valueFrom:

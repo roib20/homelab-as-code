@@ -1,6 +1,6 @@
 ---
 podAnnotations:
-  secret.reloader.stakater.com/reload: "jellyfin-api-key,seerr-kanidm-oauth2-credentials,seerr-postgres-app,seerr-secrets,seerr-servarr-secrets"
+  secret.reloader.stakater.com/reload: "jellyfin-api-key,seerr-kanidm-oauth2-credentials,seerr-postgres-app,seerr-postgres-ca,seerr-secrets,seerr-servarr-secrets"
   configmap.reloader.stakater.com/reload: "seerr-settings"
 
 extraEnv:
@@ -9,35 +9,41 @@ extraEnv:
       secretKeyRef:
         name: seerr-secrets
         key: seerr_api_key
-  - name: DB_TYPE
-    value: postgres
-  - name: DB_LOG_QUERIES
-    value: "false"
   - name: DB_HOST
     valueFrom:
       secretKeyRef:
         name: seerr-postgres-app
         key: host
-  - name: DB_PORT
-    valueFrom:
-      secretKeyRef:
-        name: seerr-postgres-app
-        key: port
-  - name: DB_USER
-    valueFrom:
-      secretKeyRef:
-        name: seerr-postgres-app
-        key: user
-  - name: DB_PASS
-    valueFrom:
-      secretKeyRef:
-        name: seerr-postgres-app
-        key: password
+  - name: DB_LOG_QUERIES
+    value: "false"
   - name: DB_NAME
     valueFrom:
       secretKeyRef:
         name: seerr-postgres-app
         key: dbname
+  - name: DB_PASS
+    valueFrom:
+      secretKeyRef:
+        name: seerr-postgres-app
+        key: password
+  - name: DB_PORT
+    valueFrom:
+      secretKeyRef:
+        name: seerr-postgres-app
+        key: port
+  - name: DB_SSL_CA_FILE
+    value: "/postgres-ca/ca.crt"
+  - name: DB_SSL_REJECT_UNAUTHORIZED
+    value: "true"
+  - name: DB_TYPE
+    value: postgres
+  - name: DB_USER
+    valueFrom:
+      secretKeyRef:
+        name: seerr-postgres-app
+        key: user
+  - name: DB_USE_SSL
+    value: "true"
 
 resources:
   limits:
@@ -47,9 +53,20 @@ resources:
     memory: 256Mi
 
 volumes:
+  - name: postgres-ca
+    secret:
+      secretName: seerr-postgres-ca
+      items:
+        - key: ca.crt
+          path: "ca.crt"
   - name: seerr-settings
     configMap:
       name: seerr-settings
+
+volumeMounts:
+  - name: postgres-ca
+    mountPath: "/postgres-ca"
+    readOnly: true
 
 ingress:
   enabled: true

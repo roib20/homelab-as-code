@@ -40,6 +40,9 @@ persistence:
   postgres-ca:
     type: secret
     name: bookorbit-postgres-ca
+    items:
+      - key: ca.crt
+        path: "ca.crt"
     advancedMounts:
       bookorbit:
         app:

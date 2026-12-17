@@ -14,7 +14,7 @@ spec:
   postgresql:
     pg_hba:
       - hostssl tandoor tandoor all scram-sha-256
-      - host tandoor tandoor all reject
+      - host all tandoor all reject
   bootstrap:
     initdb:
       database: tandoor

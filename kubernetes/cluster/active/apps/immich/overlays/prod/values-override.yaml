@@ -27,7 +27,8 @@ controllers:
               secretKeyRef:
                 name: immich-postgres-app
                 key: uri
-          DB_URL: "$(DATABASE_CONN_URI)?sslmode=verify-full&sslrootcert=/postgres-ca/ca.crt"
+          # `sql-tools` extracts the TLS options; `pg_dump` and `psql` use the full URL.
+          DB_URL: "$(DATABASE_CONN_URI)?sslmode=verify-full&sslrootcert=/postgres-ca/ca.crt&channel_binding=require"
           DB_VECTOR_EXTENSION: "vectorchord"
           ENCODED_VIDEO_LOCATION: "/data/encoded-video"
           IMMICH_ALLOW_SETUP: false
@@ -162,6 +163,9 @@ server:
     postgres-ca:
       type: secret
       name: immich-postgres-ca
+      items:
+        - key: ca.crt
+          path: "ca.crt"
       globalMounts:
         - path: /postgres-ca
           readOnly: true
@@ -257,8 +261,9 @@ server:
           imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
           postgresql:
             pg_hba:
-              - hostssl immich immich all scram-sha-256
-              - host immich immich all reject
+              # Restores reconnect to `postgres` before recreating the app database.
+              - hostssl immich,postgres immich all scram-sha-256
+              - host all immich all reject
             shared_preload_libraries:
               - vchord
             extensions:
