@@ -46,6 +46,7 @@
   "extends": [
     "config:recommended",
     "customManagers:dockerfileVersions",
+    "github>home-operations/renovate-presets//apps/cnpg.json5#12.0.0",
     ":disableRateLimiting"
   ],
   "packageRules": [
