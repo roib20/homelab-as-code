@@ -18,7 +18,7 @@ spec:
     extensions:
       - name: pgvector
         image:
-          reference: ghcr.io/cloudnative-pg/pgvector:0.8.2-18-trixie
+          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-18-trixie
   bootstrap:
     initdb:
       database: bookorbit
