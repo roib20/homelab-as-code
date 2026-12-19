@@ -42,6 +42,7 @@ controllers:
           repository: madeofpendletonwool/pinepods
           tag: 0.9.3@sha256:42f242580b563e262314faa2da9ac271cb10a33de8b8f79b83784cc61e903b7a
         env:
+          DB_CREATE_DATABASE: "false"
           DB_HOST:
             valueFrom:
               secretKeyRef:
@@ -93,6 +94,7 @@ controllers:
           PGSSLROOTCERT: "/postgres-ca/ca.crt"
           SEARCH_API_URL: "https://search.pinepods.online/api/search"
           VALKEY_HOST: pinepods-valkey
+          VALKEY_MODE: valkey
           VALKEY_PORT: "6379"
         envFrom:
           - secretRef:
@@ -328,8 +330,7 @@ rawResources:
           podAntiAffinityType: required
         postgresql:
           pg_hba:
-            # Startup probes `postgres` before opening the application database.
-            - hostssl pinepods_database,postgres pinepods all scram-sha-256
+            - hostssl pinepods_database pinepods all scram-sha-256
             - host all pinepods all reject
         bootstrap:
           initdb:
