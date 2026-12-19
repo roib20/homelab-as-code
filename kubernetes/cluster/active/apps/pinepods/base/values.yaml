@@ -22,7 +22,7 @@ controllers:
       wait-for-valkey:
         image:
           repository: madeofpendletonwool/pinepods
-          tag: 0.9.2@sha256:a0463a3a2d7762ba198f94c6aee8856feb0393594792ad0466ae4c170e4bb86c
+          tag: 0.9.3@sha256:42f242580b563e262314faa2da9ac271cb10a33de8b8f79b83784cc61e903b7a
         command:
           - sh
           - -c
@@ -40,8 +40,9 @@ controllers:
               - SETUID
         image:
           repository: madeofpendletonwool/pinepods
-          tag: 0.9.2@sha256:a0463a3a2d7762ba198f94c6aee8856feb0393594792ad0466ae4c170e4bb86c
+          tag: 0.9.3@sha256:42f242580b563e262314faa2da9ac271cb10a33de8b8f79b83784cc61e903b7a
         env:
+          DB_CREATE_DATABASE: "false"
           DB_HOST:
             valueFrom:
               secretKeyRef:
@@ -93,6 +94,7 @@ controllers:
           PGSSLROOTCERT: "/postgres-ca/ca.crt"
           SEARCH_API_URL: "https://search.pinepods.online/api/search"
           VALKEY_HOST: pinepods-valkey
+          VALKEY_MODE: valkey
           VALKEY_PORT: "6379"
         envFrom:
           - secretRef:
@@ -328,8 +330,7 @@ rawResources:
           podAntiAffinityType: required
         postgresql:
           pg_hba:
-            # Startup probes `postgres` before opening the application database.
-            - hostssl pinepods_database,postgres pinepods all scram-sha-256
+            - hostssl pinepods_database pinepods all scram-sha-256
             - host all pinepods all reject
         bootstrap:
           initdb:
