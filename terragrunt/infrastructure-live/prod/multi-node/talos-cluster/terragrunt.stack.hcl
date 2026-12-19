@@ -21,7 +21,7 @@ locals {
     kubernetes_version         = "1.37.4",
     provisioning_talos_version = "1.14.4", # Used for new VMs; existing disks are unchanged
     # renovate: datasource=github-releases depName=siderolabs/talos extractVersion=^v(?<version>.+)$
-    talos_version = "1.14.4", # Change this value to safely upgrade the Talos version
+    talos_version = "1.14.8", # Change this value to safely upgrade the Talos version
     # renovate: datasource=docker depName=ghcr.io/external-secrets/charts/external-secrets
     external-secrets_version = "2.15.0",
   }

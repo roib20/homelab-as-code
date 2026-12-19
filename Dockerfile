@@ -10,7 +10,7 @@ ARG TERRAGRUNT_VERSION=1.2.4
 # renovate: datasource=github-releases depName=go-task/task
 ARG TASK_VERSION=3.55.0
 # renovate: datasource=github-releases depName=siderolabs/talos
-ARG TALOS_VERSION=1.14.4
+ARG TALOS_VERSION=1.14.8
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
 ARG KUBECTL_VERSION=1.37.4
 # renovate: datasource=github-releases depName=helm/helm
