@@ -24,7 +24,7 @@ controllers:
     defaultContainerOptions:
       image:
         repository: ghcr.io/flintsh/flare
-        tag: 3.1.0@sha256:138b5d525d3bf08c05e9e822066628338c6ac3c2572715eb46914a028716b765
+        tag: 3.2.0@sha256:b9d5165e71b69c02bbdf49e5a7940b3885e52dd5897405651562665ce9cd05c8
       env:
         DATABASE_CONN_URI:
           valueFrom:
