@@ -7,6 +7,14 @@ immich:
   configurationKind: Secret
   existingConfiguration: immich-config
 
+controllers:
+  main:
+    containers:
+      main:
+        env:
+          # Keep `machineLearning.urls` in `immich-config` authoritative.
+          IMMICH_CONFIG_MACHINE_LEARNING_URLS: null
+
 server:
   rawResources:
     immich-kubernetes-secretstore-serviceaccount:
