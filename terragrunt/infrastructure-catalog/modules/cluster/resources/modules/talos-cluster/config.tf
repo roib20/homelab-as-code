@@ -63,10 +63,6 @@ data "talos_machine_configuration" "this" {
     }),
     templatefile("${path.module}/resources/talos-patches/cri.yaml.tftpl", {
       discard_unpacked_layers = false
-      cdi = {
-        staticPath  = "/var/cdi/static"
-        dynamicPath = "/var/cdi/dynamic"
-      }
     }),
     templatefile("${path.module}/resources/talos-patches/usernamespaces.yaml.tftpl", {}),
     templatefile("${path.module}/resources/talos-patches/user-volume.yaml.tftpl", {
