@@ -135,7 +135,7 @@ with tempfile.TemporaryDirectory(prefix="talos-config-check-") as directory:
                 assert sysctls["vm.page-cluster"] == "0"
             cri = tomllib.loads(named["CRICustomizationConfig", "homelab"]["content"])["plugins"]
             assert cri["io.containerd.cri.v1.images"]["discard_unpacked_layers"] is False
-            assert cri["io.containerd.cri.v1.runtime"]["cdi_spec_dirs"] == ["/var/cdi/static", "/var/cdi/dynamic"]
+            assert "cdi_spec_dirs" not in cri.get("io.containerd.cri.v1.runtime", {})
             assert {doc["name"] for doc in docs if doc.get("kind") == "KernelModuleConfig"} >= {"binfmt_misc", "nvme_tcp", "vfio_pci"}
             inline = {doc["name"]: doc["manifest"] for doc in docs if doc.get("kind") == "KubeInlineManifestConfig"}
             if role == "controlplane":

@@ -1,7 +1,7 @@
 ---
 cdi:
-  staticPath: /var/cdi/static
-  dynamicPath: /var/cdi/dynamic
+  dynamicPath: /var/run/cdi
+  staticPath: /var/run/cdi
 
 kubeletPlugin:
   privileged: true
