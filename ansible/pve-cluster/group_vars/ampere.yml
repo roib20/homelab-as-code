@@ -1,0 +1,10 @@
+---
+# Overrides for Ampere nodes (pve-node-04)
+
+# PCI Resource Mapping configuration
+pve_extra_pci_mappings:
+  - name: NVIDIA
+    id: "10de:25a0"  # NVIDIA GeForce RTX 3050 Ti Mobile device ID
+    subsystem_id: "1414:0054"
+    path: "0000:f3:00.0"
+    iommugroup: 16

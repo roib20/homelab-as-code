@@ -17,6 +17,10 @@ all:
               ansible_host: pve-node-02
             pve-node-03:
               ansible_host: pve-node-03
+        ampere:
+          hosts:
+            pve-node-04:
+              ansible_host: pve-node-04
       vars:
         ansible_connection: ssh
         ansible_port: 22

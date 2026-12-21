@@ -80,6 +80,10 @@ locals {
       data_disk   = 300
       swap_disk   = local.default_swap_disk
       node_name   = local.node_names[3] # pve-node-04
+      extra_extensions = [
+        "siderolabs/nvidia-container-toolkit-lts",
+        "siderolabs/nvidia-open-gpu-kernel-modules-lts",
+      ]
     },
   ]
 
@@ -98,7 +102,7 @@ locals {
         disk              = "/dev/vda"
         secureboot        = true
         extra_kernel_args = ["console=ttyS0", "talos.dashboard.disabled=1"]
-        extensions = [
+        extensions = sort(concat([
           "siderolabs/binfmt-misc",
           "siderolabs/i915",
           "siderolabs/intel-ucode",
@@ -107,7 +111,7 @@ locals {
           "siderolabs/qemu-guest-agent",
           "siderolabs/tailscale",
           "siderolabs/util-linux-tools",
-        ]
+        ], try(node.extra_extensions, [])))
       }
 
       interfaces = [{
@@ -373,8 +377,8 @@ unit "$${local.worker_nodes[0].name}" {
     data_disk   = "${local.worker_nodes[0].data_disk}"
     swap_disk   = local.worker_nodes[0].swap_disk
 
-    # PCI passthrough mapping for Intel GPU
-    pci_mapping = "GPU_${local.worker_nodes[0].node_name}"
+    pci_mapping        = "GPU_${local.worker_nodes[0].node_name}"
+    extra_pci_mappings = ["NVIDIA_${local.worker_nodes[0].node_name}"]
 
     meta_data_cloud_config_file_name = "meta-data-cloud-config_${local.worker_nodes[0].name}.yaml"
   }

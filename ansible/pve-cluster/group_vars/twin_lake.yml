@@ -5,11 +5,9 @@
 disable_sleep: false
 
 # Intel Alder Lake-N [Intel Graphics] device ID
-pve_pci_device_ids:
-  - id: "8086:46d4"
+pve_gpu_id: "8086:46d4"
 
 # PCI Resource Mapping configuration
-pve_gpu_id: "{{ (pve_pci_device_ids | map(attribute='id') | first) | default(omit) }}"
 pve_gpu_subsystem_id: "0301:02f3"
 pve_gpu_path: "0000:00:02.0"  # Explicit GPU PCI path for Twin Lake nodes; adjust per host
 pve_gpu_iommugroup: 0  # Explicit IOMMU group ID for Twin Lake nodes; adjust per host

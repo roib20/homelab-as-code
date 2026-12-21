@@ -14,6 +14,7 @@ locals {
   swap_disk_raw     = try(values.swap_disk, 0)
   swap_disk_size    = can(tonumber(local.swap_disk_raw)) ? tonumber(local.swap_disk_raw) : 0
   swap_disk_enabled = local.swap_disk_size > 0
+  pci_mappings      = concat([try(values.pci_mapping, "GPU_default")], try(values.extra_pci_mappings, []))
 }
 
 terraform {
@@ -119,15 +120,15 @@ inputs = {
     ] : []
   )
 
-  # Host PCI passthrough
+  # Keep the Intel GPU at hostpci0 when adding other PCI devices.
   hostpci_devices = [
-    {
-      device  = "hostpci0"
-      mapping = try(values.pci_mapping, "GPU_default")
+    for index, mapping in local.pci_mappings : {
+      device  = "hostpci${index}"
+      mapping = mapping
       pcie    = true
       rombar  = true
       xvga    = false
-    },
+    }
   ]
 
   # EFI Disk

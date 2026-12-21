@@ -113,11 +113,13 @@ data "talos_machine_configuration" "this" {
         "vm.swappiness"   = "130"
         "vm.page-cluster" = "0"
       } : {}
-      kernel_modules = [
-        "binfmt_misc",
-        "nvme_tcp",
-        "vfio_pci",
-      ]
+      kernel_modules = concat(
+        ["binfmt_misc", "nvme_tcp", "vfio_pci"],
+        anytrue([
+          for extension in each.value.extensions :
+          startswith(extension, "siderolabs/nvidia-open-gpu-kernel-modules-")
+        ]) ? ["nvidia", "nvidia_drm", "nvidia_modeset", "nvidia_uvm"] : [],
+      )
     }),
     templatefile("${path.module}/resources/talos-patches/machine.yaml.tftpl", {
       machine_config = yamldecode(each.value.talos_config)
