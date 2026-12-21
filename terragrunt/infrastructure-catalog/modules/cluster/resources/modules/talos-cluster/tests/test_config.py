@@ -1,5 +1,6 @@
 """Validate rendered Talos patches offline."""
 
+from itertools import product
 import json
 from pathlib import Path
 import subprocess
@@ -39,7 +40,18 @@ with tempfile.TemporaryDirectory(prefix="talos-config-check-") as directory:
         "cluster_node_subnet": "192.168.1.0/24",
         "cluster_extraManifests": ["https://example.com/crds.yaml"],
     }))
-    for role in ("controlplane", "worker"):
+    extension_cases = [
+        ([], False),
+        (["siderolabs/nvidia-container-toolkit-lts"], False),
+    ]
+    for branch in ("lts", "new-feature", "production"):
+        extensions = [
+            f"siderolabs/nvidia-container-toolkit-{branch}",
+            f"siderolabs/nvidia-open-gpu-kernel-modules-{branch}",
+        ]
+        extension_cases.append((extensions, True))
+
+    for role, (extensions, expect_nvidia) in product(("controlplane", "worker"), extension_cases):
         machine = render(template("talos_machine.yaml.tftpl", {
             "machine_type": role, "cluster_node_subnet": "192.168.1.0/24",
             "machine_timeservers": ["time.cloudflare.com"],
@@ -62,7 +74,7 @@ with tempfile.TemporaryDirectory(prefix="talos-config-check-") as directory:
         file_docs = render(f'[for doc in split("---\\n", {json.dumps(file_patch)}) : yamldecode(doc) if trimspace(doc) != ""]')
         assert file_docs[0]["machine"]["files"] == [custom_file]
         for swap in (False, True):
-            print(f"Checking {role}, swap={swap}", flush=True)
+            print(f"Checking {role}, swap={swap}, extensions={extensions}", flush=True)
             replacements = {
                 "local.zswap_patches_enabled": f"({SWAP_ENABLED})",
                 "${path.module}": str(MODULE),
@@ -71,6 +83,7 @@ with tempfile.TemporaryDirectory(prefix="talos-config-check-") as directory:
                 "var.zswap.max_pool_percent": "20", "var.zswap.shrinker_enabled": "true",
                 "var.zswap.enabled": json.dumps(swap),
                 'try(each.value.hostname, "")': '"regression"',
+                "each.value.extensions": json.dumps(extensions),
                 "each.value.machine_nameservers": '["1.1.1.1"]',
                 "each.value.machine_interfaces": json.dumps([{
                     "mtu": 1500, "addresses": ["192.168.1.61/24"],
@@ -136,7 +149,10 @@ with tempfile.TemporaryDirectory(prefix="talos-config-check-") as directory:
             cri = tomllib.loads(named["CRICustomizationConfig", "homelab"]["content"])["plugins"]
             assert cri["io.containerd.cri.v1.images"]["discard_unpacked_layers"] is False
             assert "cdi_spec_dirs" not in cri.get("io.containerd.cri.v1.runtime", {})
-            assert {doc["name"] for doc in docs if doc.get("kind") == "KernelModuleConfig"} >= {"binfmt_misc", "nvme_tcp", "vfio_pci"}
+            modules = {doc["name"] for doc in docs if doc.get("kind") == "KernelModuleConfig"}
+            assert modules >= {"binfmt_misc", "nvme_tcp", "vfio_pci"}
+            nvidia = {"nvidia", "nvidia_drm", "nvidia_modeset", "nvidia_uvm"}
+            assert modules & nvidia == (nvidia if expect_nvidia else set())
             inline = {doc["name"]: doc["manifest"] for doc in docs if doc.get("kind") == "KubeInlineManifestConfig"}
             if role == "controlplane":
                 assert docs[0]["cluster"]["etcd"]["advertisedSubnets"] == ["192.168.1.0/24"]
