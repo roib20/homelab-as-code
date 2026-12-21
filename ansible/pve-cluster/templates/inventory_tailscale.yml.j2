@@ -13,7 +13,8 @@ all:
 {% endfor %}
 {% if pve_subgroups | length > 0 %}
       children:
-{%   for subgroup in pve_subgroups | sort %}
+{# lae.proxmox uses the first inventory host to initialize the cluster. #}
+{%   for subgroup in pve_subgroups %}
         {{ subgroup }}:
           hosts:
 {%     for host in groups[subgroup] | default([]) %}

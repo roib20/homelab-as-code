@@ -47,7 +47,8 @@ pve_iommu_passthrough_mode: true  # Set this to true to allow VMs to bypass the 
 pve_iommu_unsafe_interrupts: false  # Set this to true if your system doesn't support interrupt remapping.
 pve_mediated_devices_enabled: true  # Set this to true if your device supports gtv-g and you wish to enable split functionality.
 pve_pcie_ovmf_enabled: true  # Set this to true to enable GPU OVMF PCI passthrough.
-pve_pci_device_ids: []  # List of pci device ID's (see https://pve.proxmox.com/wiki/Pci_passthrough#GPU_Passthrough).
+pve_extra_pci_mappings: []  # Additional PCI devices to pass through alongside the integrated GPU.
+pve_pci_device_ids: "{{ ([{'id': pve_gpu_id}] if pve_gpu_id else []) + pve_extra_pci_mappings }}"  # Ansible replaces lists across sibling groups.
 # GPU passthrough defaults:
 # - pve_gpu_path: PCI address of the physical GPU on the Proxmox host.
 #     Use `lspci -nn` and copy the full PCI ID in the form "0000:BB:DD.F".

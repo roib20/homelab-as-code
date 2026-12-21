@@ -373,8 +373,8 @@ unit "$${local.worker_nodes[0].name}" {
     data_disk   = "${local.worker_nodes[0].data_disk}"
     swap_disk   = local.worker_nodes[0].swap_disk
 
-    # PCI passthrough mapping for Intel GPU
-    pci_mapping = "GPU_${local.worker_nodes[0].node_name}"
+    pci_mapping        = "GPU_${local.worker_nodes[0].node_name}"
+    extra_pci_mappings = ["NVIDIA_${local.worker_nodes[0].node_name}"]
 
     meta_data_cloud_config_file_name = "meta-data-cloud-config_${local.worker_nodes[0].name}.yaml"
   }
