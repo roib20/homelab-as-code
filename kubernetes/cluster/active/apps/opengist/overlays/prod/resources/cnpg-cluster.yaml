@@ -6,7 +6,7 @@ metadata:
   namespace: opengist
 spec:
   imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
-  instances: 1
+  instances: 2
   affinity:
     enablePodAntiAffinity: true
     topologyKey: kubernetes.io/hostname
