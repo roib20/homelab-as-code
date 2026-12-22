@@ -81,6 +81,10 @@ spec:
             - SecRule REQUEST_METHOD "@streq POST" "id:100034,phase:1,pass,nolog,chain"
             - SecRule REQUEST_HEADERS:Host "@rx ^books\." "chain"
             - SecRule REQUEST_FILENAME "@rx ^/api/v1/read-aloud-jobs/[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}/resync$" "ctl:ruleRemoveById=941130"
+            # BookOrbit Android OIDC callback: device labels trip 932130 (shell expression) and 933135 (PHP variable access).
+            - SecRule REQUEST_METHOD "@streq POST" "id:100036,phase:1,pass,nolog,chain"
+            - SecRule REQUEST_HEADERS:Host "@rx ^books\." "chain"
+            - SecRule REQUEST_FILENAME "@streq /api/v1/auth/oidc/callback" "ctl:ruleRemoveTargetById=932130;ARGS_POST:json.deviceLabel,ctl:ruleRemoveTargetById=933135;ARGS_POST:json.deviceLabel"
             # Immich Android app sends Content-Type: text/plain, which trips 920420 (content-type policy); allow it for the Immich host
             - SecRule REQUEST_HEADERS:Host "@rx ^photos\." "id:100019,phase:1,pass,nolog,ctl:ruleRemoveById=920420"
             # Grimmory reading sessions false positive (932130: RCE unix shell expr - EPUB CFI bracket notation in endLocation)
