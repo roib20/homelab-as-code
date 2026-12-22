@@ -2,6 +2,19 @@
 - source:
     kind: ConfigMap
     name: env-vars
+    fieldPath: "data.FQDN_01"
+  targets:
+    - select:
+        kind: ConfigMap
+        name: homepage-config
+      fieldPaths:
+        - data.[services.yaml].*.Reading.*.BookOrbit.href
+      options:
+        delimiter: "."
+        index: 1
+- source:
+    kind: ConfigMap
+    name: env-vars
     fieldPath: "data.FQDN_02"
   targets:
     # PVE egress targets

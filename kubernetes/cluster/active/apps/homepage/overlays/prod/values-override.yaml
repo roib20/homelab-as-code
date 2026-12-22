@@ -503,6 +503,21 @@ configmap:
                     - field: devices
                       format: size
                       label: Machines
+        - Reading:
+            - BookOrbit:
+                app: bookorbit
+                description: Book library manager.
+                href: "https://books.${FQDN_01}"
+                icon: sh-bookorbit.webp
+                namespace: bookorbit
+                podSelector: "app.kubernetes.io/instance=bookorbit"
+                weight: 0
+                widget:
+                  fields: ["books", "authors", "series", "storage", "reading", "finished"]
+                  key: "{{`{{HOMEPAGE_VAR_BOOKORBIT_KEY}}`}}"
+                  type: bookorbit
+                  url: http://bookorbit.bookorbit.svc.cluster.local:3000
+                  version: 2
         - Systems:
             - Home Assistant:
                 description: Home automation platform.
