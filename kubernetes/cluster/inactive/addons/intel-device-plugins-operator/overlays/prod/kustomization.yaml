@@ -6,7 +6,7 @@ resources:
   - gpu-device-plugin.yaml
 helmCharts:
   - name: intel-device-plugins-operator
-    repo: https://intel.github.io/helm-charts
+    repo: oci://ghcr.io/intel/helm-charts
     version: 0.37.3
     releaseName: intel-device-plugins-operator
     namespace: intel-device-plugins

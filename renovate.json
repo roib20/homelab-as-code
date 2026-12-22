@@ -176,7 +176,7 @@
       "groupName": "Intel Device Plugins",
       "groupSlug": "intel-device-plugins",
       "matchPackageNames": [
-        "intel-device-plugins-operator",
+        "ghcr.io/intel/helm-charts/intel-device-plugins-operator",
         "intel/intel-device-plugins-for-kubernetes"
       ],
       "minimumGroupSize": 2
