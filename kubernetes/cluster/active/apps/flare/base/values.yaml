@@ -33,7 +33,6 @@ controllers:
               key: uri
         DATABASE_URL: "$(DATABASE_CONN_URI)?sslmode=require&sslaccept=strict&sslcert=/postgres-ca/ca.crt&channel_binding=require"
         HOME: /tmp
-        NEXT_TELEMETRY_DISABLED: "1"
         NODE_ENV: production
       securityContext:
         allowPrivilegeEscalation: false
@@ -52,7 +51,7 @@ controllers:
     containers:
       app:
         # Kubernetes starts HTTP only after migrations and SQL bootstrap finish.
-        command: ["pnpm", "start"]
+        command: ["bun", "/app/server.js"]
         env:
           NEXTAUTH_SECRET:
             valueFrom:
