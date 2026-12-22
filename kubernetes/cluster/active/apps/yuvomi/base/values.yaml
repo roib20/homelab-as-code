@@ -25,7 +25,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/ulsklyc/yuvomi
-          tag: 2.100.0@sha256:6a0a1b955d500bccce132d89c4ba7f8e8e4c59b43cca5892b737fefb4f5caf42
+          tag: 2.101.0@sha256:ec2d3d31bdad50dec885c9d302954f20cc2ec72d93d65da32ea30a86238e1b01
         env:
           AUTH_ALLOW_PASSWORD_LOGIN: "false"
           BASE_URL: "https://household.${FQDN_01}"
