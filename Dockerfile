@@ -4,7 +4,7 @@
 # renovate: datasource=docker depName=alpine
 ARG ALPINE_VERSION=3.25.1
 # renovate: datasource=github-releases depName=opentofu/opentofu extractVersion=^v(?<version>.*)$
-ARG TOFU_VERSION=1.13.12
+ARG TOFU_VERSION=1.13.13
 # renovate: datasource=github-releases depName=gruntwork-io/terragrunt extractVersion=^v(?<version>.*)$
 ARG TERRAGRUNT_VERSION=1.2.4
 # renovate: datasource=github-releases depName=go-task/task
