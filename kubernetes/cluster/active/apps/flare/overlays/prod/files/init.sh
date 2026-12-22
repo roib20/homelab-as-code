@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
 
-pnpm prisma migrate deploy
-node /app/scripts/migrate-config.js
-node /app/scripts/hash-file-passwords.js
+bun /app/node_modules/prisma/build/index.js migrate deploy
+bun /app/scripts/migrate-config.js
+bun /app/scripts/hash-file-passwords.js
