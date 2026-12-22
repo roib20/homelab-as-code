@@ -5,7 +5,7 @@ resources:
   - ../../base
 helmCharts:
   - name: external-dns
-    repo: oci://ghcr.io/home-operations/charts-mirror
+    repo: oci://registry.k8s.io/external-dns/charts
     version: 1.24.0
     releaseName: external-dns
     namespace: external-dns
