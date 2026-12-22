@@ -6,7 +6,7 @@ resources:
 helmCharts:
   - name: kube-prometheus-stack
     repo: oci://ghcr.io/prometheus-community/charts
-    version: 96.9.1
+    version: 96.9.3
     releaseName: kube-prometheus-stack
     namespace: monitoring
     valuesFile: ../../base/values.yaml
