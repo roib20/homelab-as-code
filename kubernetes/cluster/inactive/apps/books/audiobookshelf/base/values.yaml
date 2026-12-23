@@ -15,32 +15,11 @@ controllers:
         fsGroup: 1000
         fsGroupChangePolicy: "OnRootMismatch"
         seccompProfile: {type: RuntimeDefault}
-    defaultContainerOptionsStrategy: merge
-    defaultContainerOptions:
-      image:
-        repository: ghcr.io/advplyr/audiobookshelf
-        tag: 3.0.0@sha256:fa87af8f53744247b52ccefbfa7a99e825eb561acad2012e41fe562387db97ef
-      securityContext:
-        allowPrivilegeEscalation: false
-        readOnlyRootFilesystem: true
-        capabilities:
-          drop:
-            - ALL
-    initContainers:
-      copy-next-build:
-        command: ["/bin/sh", "-ec"]
-        args:
-          - |
-            rm -rf /next-build/.next
-            cp -R /app/client-react/.next /next-build/
-        resources:
-          requests:
-            cpu: 5m
-            memory: 16Mi
-          limits:
-            memory: 64Mi
     containers:
       app:
+        image:
+          repository: ghcr.io/advplyr/audiobookshelf
+          tag: 3.0.1@sha256:75bb72d40f0bc36791f24c3a1aef95cd4ddab3e1e39ad5eab9ea4fca91a9ef69
         env:
           AUDIOBOOKSHELF_UID: 1000
           AUDIOBOOKSHELF_GID: 1000
@@ -70,6 +49,12 @@ controllers:
             spec:
               failureThreshold: 30
               periodSeconds: 10
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
         resources:
           requests:
             cpu: 50m
@@ -107,15 +92,6 @@ persistence:
         app:
           - path: "/.npm"
             subPath: "cache"
-  next-build:
-    type: emptyDir
-    advancedMounts:
-      audiobookshelf:
-        copy-next-build:
-          - path: "/next-build"
-        app:
-          - path: "/app/client-react/.next"
-            subPath: ".next"
 service:
   app:
     ports:
