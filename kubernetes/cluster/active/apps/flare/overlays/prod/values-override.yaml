@@ -1,13 +1,24 @@
 ---
 persistence:
-  bootstrap-config:
-    type: configMap
-    name: flare-bootstrap
+  postgres-ca:
+    type: secret
+    name: flare-postgres-ca
+    # Never expose CNPG's `ca.key`` to application containers.
+    items:
+      - key: ca.crt
+        path: "ca.crt"
+    globalMounts:
+      - path: "/postgres-ca"
+        readOnly: true
+  tmp:
+    type: emptyDir
     advancedMounts:
       flare:
+        app:
+          - path: "/app/tmp"
+          - path: "/tmp"
         migrations:
-          - path: /bootstrap
-            readOnly: true
+          - path: "/tmp"
   uploads:
     accessMode: ReadWriteOnce
     size: 10Gi
@@ -15,18 +26,4 @@ persistence:
     advancedMounts:
       flare:
         app:
-          - path: /app/uploads
-  postgres-ca:
-    type: secret
-    name: flare-postgres-ca
-    # Never expose CNPG's ca.key to application containers.
-    items:
-      - key: ca.crt
-        path: ca.crt
-    globalMounts:
-      - path: /postgres-ca
-        readOnly: true
-  tmp:
-    type: emptyDir
-    globalMounts:
-      - path: /tmp
+          - path: "/app/uploads"
