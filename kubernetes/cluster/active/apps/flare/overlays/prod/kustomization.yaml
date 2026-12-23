@@ -28,7 +28,6 @@ configMapGenerator:
   - name: flare-bootstrap
     files:
       - files/bootstrap.sql
-      - files/init.sh
     options:
       disableNameSuffixHash: true
 replacements:

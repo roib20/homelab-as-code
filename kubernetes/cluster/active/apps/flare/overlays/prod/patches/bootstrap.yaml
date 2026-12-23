@@ -1,5 +1,11 @@
 ---
 - op: add
+  path: /spec/template/spec/volumes/-
+  value:
+    name: bootstrap-config
+    configMap:
+      name: flare-bootstrap
+- op: add
   path: /spec/template/spec/initContainers/-
   value:
     name: bootstrap
@@ -49,14 +55,14 @@
             name: flare-postgres-app
             key: uri
     volumeMounts:
-      - name: postgres-ca
-        mountPath: /postgres-ca
-        readOnly: true
       - name: bootstrap-config
-        mountPath: /bootstrap
+        mountPath: "/bootstrap"
+        readOnly: true
+      - name: postgres-ca
+        mountPath: "/postgres-ca"
         readOnly: true
       - name: tmp
-        mountPath: /tmp
+        mountPath: "/tmp"
     securityContext:
       allowPrivilegeEscalation: false
       readOnlyRootFilesystem: true

@@ -36,7 +36,7 @@ controllers:
         NODE_ENV: production
       securityContext:
         allowPrivilegeEscalation: false
-        readOnlyRootFilesystem: false
+        readOnlyRootFilesystem: true
         capabilities:
           drop: [ALL]
       resources:
@@ -47,11 +47,11 @@ controllers:
           memory: 1Gi
     initContainers:
       migrations:
-        command: ["/bin/sh", "/bootstrap/init.sh"]
+        command: ["bun", "/app/dist/server/prepare.mjs"]
     containers:
       app:
-        # Kubernetes starts HTTP only after migrations and SQL bootstrap finish.
-        command: ["bun", "/app/server.js"]
+        # Keep the image entrypoint and run only the server after SQL bootstrap.
+        args: ["bun", "/app/server.js"]
         env:
           NEXTAUTH_SECRET:
             valueFrom:
