@@ -42,9 +42,8 @@ controllers:
       bootstrap:
         dependsOn: install-libatomic
         image:
-          repository: ghcr.io/zeroclaw-labs/zeroclaw
-          # renovate: datasource=docker depName=ghcr.io/zeroclaw-labs/zeroclaw
-          tag: v0.8.5-debian@sha256:1876f4cfc85d1fd3f418e0607fc9207ef6525113e985092ac09b8dcd179df05e
+          repository: "{{ .Values.controllers.zeroclaw.containers.app.image.repository }}"
+          tag: "{{ .Values.controllers.zeroclaw.containers.app.image.tag }}"
         command:
           - "/bin/sh"
           - -c
