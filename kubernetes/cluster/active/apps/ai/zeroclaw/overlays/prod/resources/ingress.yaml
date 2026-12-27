@@ -9,6 +9,7 @@ metadata:
     gethomepage.dev/icon: https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/docs/book/theme/favicon.svg
     gethomepage.dev/name: ZeroClaw
     gethomepage.dev/pod-selector: "app.kubernetes.io/instance=zeroclaw"
+    gethomepage.dev/widget.headers.Authorization: "Bearer {{HOMEPAGE_VAR_ZEROCLAW_TOKEN}}"
     gethomepage.dev/widget.mappings.0.field: "channels"
     gethomepage.dev/widget.mappings.0.format: "size"
     gethomepage.dev/widget.mappings.0.label: "Channels"

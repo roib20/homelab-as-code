@@ -33,3 +33,4 @@ resources:
   - ../../base
   - external-secrets
   - resources/ingress.yaml
+  - resources/kanidm-oauth2.yaml

@@ -161,8 +161,12 @@ supported_languages = ["en", "he"]
 allow_public_bind = true
 host = "[::]"
 port = 42617
-require_pairing = false
+require_pairing = true
+trust_forwarded_headers = true
 web_dist_dir = "/usr/share/zeroclawlabs/web/dist"
+
+[gateway.dashboard_sign_in]
+oidc = ["kanidm"]
 
 [mcp]
 deferred_loading = false
@@ -313,6 +317,20 @@ enabled = true
 [multimodal]
 allow_remote_fetch = true
 
+[oidc.kanidm]
+audience = "zeroclaw"
+# Kanidm introspects scope as one sorted string. Match each membership exactly.
+claim_path = "scope"
+client_id = "zeroclaw"
+interactive_clients = ["zeroclaw"]
+scopes = ["openid"]
+validation = "introspection"
+
+[oidc.kanidm.profile_map]
+"openid zeroclaw_admin" = "admin"
+"openid zeroclaw_admin zeroclaw_user" = "admin"
+"openid zeroclaw_user" = "user"
+
 [opencode_cli]
 enabled = true
 
@@ -355,6 +373,13 @@ channel = "telegram.smart_homer"
 [peer_groups.telegram_travel_agent]
 agents = ["travel-agent"]
 channel = "telegram.travel_agent"
+
+[permission_profiles.admin]
+admin = true
+
+[permission_profiles.user]
+allowed_agents = ["assistant"]
+grants.sessions = ["create", "execute", "read", "update"]
 
 # OpenAI Codex over a ChatGPT unbounded:
 # https://docs.zeroclawlabs.ai/master/en/providers/openai-codex-unbounded.html

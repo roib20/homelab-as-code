@@ -1,0 +1,31 @@
+---
+apiVersion: kaniop.rs/v1beta1
+kind: KanidmOAuth2Client
+metadata:
+  name: zeroclaw
+  namespace: zeroclaw
+spec:
+  displayname: ZeroClaw
+  image:
+    url: https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/docs/book/theme/favicon.svg
+  kanidmRef:
+    name: idm
+    namespace: kaniop
+  origin: "https://zeroclaw.${FQDN_02}"
+  redirectUrl:
+    - "https://zeroclaw.${FQDN_02}/oidc/callback"
+  scopeMap:
+    - group: zeroclaw-admins
+      scopes:
+        - openid
+    - group: zeroclaw-users
+      scopes:
+        - openid
+  # Kanidm adds these at authorization time based on group membership.
+  supScopeMap:
+    - group: zeroclaw-admins
+      scopes:
+        - zeroclaw_admin
+    - group: zeroclaw-users
+      scopes:
+        - zeroclaw_user

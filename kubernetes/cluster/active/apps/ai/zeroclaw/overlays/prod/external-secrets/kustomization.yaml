@@ -8,6 +8,7 @@ resources:
   - zeroclaw-garmin-mcp.yaml.externalsecret
   - zeroclaw-groq-api-key.yaml.externalsecret
   - zeroclaw-ha-mcp.yaml.externalsecret
+  - zeroclaw-homepage-widget.yaml.externalsecret
   - zeroclaw-karakeep-mcp.yaml.externalsecret
   - zeroclaw-miniflux-mcp.yaml.externalsecret
   - zeroclaw-secret-key.yaml.externalsecret
