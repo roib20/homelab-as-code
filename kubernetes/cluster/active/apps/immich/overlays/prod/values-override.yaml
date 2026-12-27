@@ -258,7 +258,7 @@ server:
           storage:
             size: 20Gi
             storageClass: longhorn-cnpg
-          imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+          imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
           postgresql:
             pg_hba:
               # Restores reconnect to `postgres` before recreating the app database.
@@ -269,10 +269,10 @@ server:
             extensions:
               - name: pgvector
                 image:
-                  reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-18-trixie
+                  reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-19-trixie
               - name: vchord
                 image:
-                  reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-18
+                  reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
           bootstrap:
             initdb:
               database: immich
