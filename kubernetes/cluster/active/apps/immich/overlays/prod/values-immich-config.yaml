@@ -101,6 +101,8 @@ server:
                       cronExpression: "0 02 * * *"
                       enabled: true
                       keepLastAmount: 14
+                      s3:
+                        enabled: false
                   classification:
                     categories: []
                     enabled: true
@@ -120,6 +122,11 @@ server:
                     bframes: -1
                     cqMode: "auto"
                     crf: 23
+                    dataSaver:
+                      enabled: false
+                      maxBitrate: "1500k"
+                      targetResolution: "720"
+                      targetVideoCodec: "hevc"
                     gopSize: 0
                     maxBitrate: "0"
                     preferredHwDevice: "auto"
@@ -148,16 +155,19 @@ server:
                     colorspace: "p3"
                     extractEmbedded: false
                     fullsize:
+                      effort: "medium"
                       enabled: false
                       format: "jpeg"
                       progressive: false
                       quality: 80
                     preview:
+                      effort: "medium"
                       format: "jpeg"
                       progressive: false
                       quality: 80
                       size: 1440
                     thumbnail:
+                      effort: "medium"
                       format: "webp"
                       progressive: false
                       quality: 80
@@ -197,14 +207,20 @@ server:
                       concurrency: 1
                     peopleBackfill:
                       concurrency: 1
+                    personCover:
+                      concurrency: 1
                     petDetection:
                       concurrency: 1
+                    qualityAnalysis:
+                      concurrency: 2
                     search:
                       concurrency: 5
                     sidecar:
                       concurrency: 5
                     smartSearch:
                       concurrency: 2
+                    spatialScene:
+                      concurrency: 1
                     thumbnailGeneration:
                       concurrency: 3
                     videoConversion:
@@ -234,6 +250,8 @@ server:
                       maxDistance: 0.01
                     enabled: true
                     facialRecognition:
+                      covers:
+                        enabled: true
                       enabled: true
                       maxDistance: 0.5
                       minFaces: 3
@@ -242,6 +260,17 @@ server:
                       suggestions:
                         enabled: true
                         maxDistance: 0.7
+                      video:
+                        createPeople: false
+                        enabled: false
+                        maxDistance: 0.5
+                        maxFrames: 1800
+                        minFaceSize: 20
+                        minRecognitionScore: 0.75
+                        minSightings: 1
+                        sampleInterval: 2
+                        sceneDetection: true
+                        tiledDetection: false
                     ocr:
                       enabled: true
                       maxResolution: 736
@@ -252,11 +281,27 @@ server:
                       enabled: true
                       minScore: 0.3
                       modelName: "rfdetr-nano"
+                      video:
+                        enabled: false
+                        maxDistance: 0.55
+                        maxFrames: 900
+                        minSightings: 2
+                        sampleInterval: 2
+                        sceneDetection: true
                     petRecognition:
                       enabled: true
                       maxDistance: 0.55
                       minFaces: 1
                       modelName: "pet-recognition-base"
+                    spatialScene:
+                      enabled: false
+                      maxForegroundRatio: 0.75
+                      minBoundarySharpness: 0.03
+                      minEdgeDensity: 0.02
+                      minFaceHeight: 0.03
+                      minForegroundRatio: 0.01
+                      modelName: "depth-anything-v2-small"
+                      offer: "suitable"
                     urls:
                       - "http://immich-machine-learning:3003"
                   map:
@@ -292,9 +337,17 @@ server:
                     databaseCleanup: true
                     generateMemories: true
                     missingThumbnails: true
+                    removeStaleUploads: true
                     startTime: "00:00"
                     syncQuotaUsage: true
                   notifications:
+                    apprise:
+                      configId: ""
+                      enabled: false
+                      password: ""
+                      timeout: 20
+                      url: ""
+                      username: ""
                     smtp:
                       enabled: false
                       from: ""
@@ -329,6 +382,10 @@ server:
                     storageQuotaClaim: "immich_quota"
                     timeout: 30000
                     tokenEndpointAuthMethod: "client_secret_post"
+                  passkey:
+                    additionalDomains: []
+                    domain: null
+                    enabled: false
                   passwordLogin:
                     enabled: false
                   reverseGeocoding:
@@ -338,6 +395,8 @@ server:
                     loginPageMessage: ""
                     mergePeopleAcrossOwners: false
                     publicUsers: true
+                    spaceEditorsCanAddMembers: false
+                    spaceEditorsCanChangeRoles: false
                   storageTemplate:
                     enabled: true
                     hashVerificationEnabled: true
@@ -354,6 +413,12 @@ server:
                   trash:
                     days: 30
                     enabled: true
+                  upload:
+                    maxAge: 259200
+                    maxAppendSize: null
+                    maxSize: null
+                    minAppendSize: null
+                    minSize: 1
                   user:
                     deleteDelay: 7
           data:

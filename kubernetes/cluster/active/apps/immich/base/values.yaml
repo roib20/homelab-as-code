@@ -1,6 +1,6 @@
 ---
 # renovate: datasource=github-releases depName=open-noodle/gallery
-immichVersion: v5.12.0
+immichVersion: v6.0.1
 
 controllers:
   main:
