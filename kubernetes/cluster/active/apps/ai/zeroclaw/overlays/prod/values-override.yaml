@@ -1,290 +1,21 @@
 ---
 controllers:
   zeroclaw:
-    defaultContainerOptionsStrategy: merge
-    defaultContainerOptions:
-      env:
-        TZ: "Asia/Jerusalem"
     annotations:
       configmap.reloader.stakater.com/reload: "zeroclaw-config,zeroclaw-mise"
       secret.reloader.stakater.com/reload: "zeroclaw-auth-codex,zeroclaw-calendar-mcp,zeroclaw-floppy-mcp,zeroclaw-garmin-mcp,zeroclaw-groq-api-key,\
-        zeroclaw-ha-mcp,zeroclaw-secret-key,zeroclaw-servarr-secrets,zeroclaw-tandoor-mcp,\
+        zeroclaw-ha-mcp,zeroclaw-karakeep-mcp,zeroclaw-miniflux-mcp,\
+        zeroclaw-secret-key,zeroclaw-servarr-secrets,zeroclaw-tandoor-mcp,\
         zeroclaw-telegram-arr-bot,zeroclaw-telegram-chef-bot,zeroclaw-telegram-coach-bot,\
         zeroclaw-telegram-default-bot,zeroclaw-telegram-household-bot,\
         zeroclaw-telegram-media-1-bot,zeroclaw-telegram-media-2-bot,\
         zeroclaw-telegram-news-bot,\
         zeroclaw-telegram-smart-homer-bot,zeroclaw-telegram-travel-agent-bot,\
-        zeroclaw-karakeep-mcp,zeroclaw-miniflux-mcp,zeroclaw-trek-mcp,zeroclaw-yuvomi-mcp"
-    initContainers:
-      install-libatomic:
-        image:
-          repository: gcr.io/distroless/nodejs26-debian13
-          tag: latest
-        command:
-          - "/nodejs/bin/node"
-          - -e
-        args:
-          - |
-            const { copyFileSync, globSync } = require('node:fs');
-            copyFileSync(globSync('/usr/lib/*/libatomic.so.1')[0], '/node-libs/libatomic.so.1');
-        securityContext:
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          capabilities:
-            drop:
-              - ALL
-        resources:
-          requests:
-            cpu: 10m
-            memory: 32Mi
-          limits:
-            memory: 128Mi
-      bootstrap:
-        dependsOn: install-libatomic
-        image:
-          repository: "{{ .Values.controllers.zeroclaw.containers.app.image.repository }}"
-          tag: "{{ .Values.controllers.zeroclaw.containers.app.image.tag }}"
-        command:
-          - "/bin/sh"
-          - -c
-        args:
-          - |
-            set -eu
-            curl --proto '=https' --tlsv1.3 -L https://mise.run | sh
-            mise trust "${MISE_GLOBAL_CONFIG_FILE}"
-            mise --yes install
-            mise --yes prune --tools
-            if ! zeroclaw auth status |
-              grep -q '^[* ]*openai-codex:[^ ]* kind=OAuth'
-            then
-              zeroclaw auth login --model-provider openai-codex --import "${HOME}/.codex/auth.json"
-            fi
-        env:
-          HOME: "/zeroclaw-data"
-          LD_LIBRARY_PATH: &node-libs "/node-libs"
-          MISE_GLOBAL_CONFIG_FILE: "$(HOME)/mise.toml"
-          PATH: "$(HOME)/.local/bin:$(HOME)/.local/share/mise/shims\
-                 :\
-                 /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-          ZEROCLAW_CONFIG_DIR: "$(HOME)"
-        securityContext:
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          capabilities:
-            drop:
-              - ALL
-        resources:
-          requests:
-            cpu: 10m
-            memory: 32Mi
-          limits:
-            memory: 256Mi
-      # Read-only ICS feed server (hromadkom/calendar-ics-mcp). Serves MCP
-      # Streamable HTTP on :8590; ICS_URL is injected from the secret below.
-      calendar-mcp:
-        restartPolicy: Always
-        image:
-          repository: docker.io/hromadkom/calendar-ics-mcp
-          tag: 0.2.0@sha256:f7908aca3fd1bfd28cab74ca7d689a0311ca77a275c0e553b93a8aeee41b3467
-        env:
-          HTTP_BIND: "0.0.0.0:8590"
-          TZ_DEFAULT: "Asia/Jerusalem"
-        envFrom:
-          - secretRef:
-              name: zeroclaw-calendar-mcp
-        probes:
-          startup:
-            enabled: true
-            custom: true
-            spec:
-              httpGet:
-                path: "/healthz"
-                port: 8590
-              failureThreshold: 30
-              periodSeconds: 1
-        securityContext:
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          capabilities:
-            drop:
-              - ALL
-        resources:
-          requests:
-            cpu: 10m
-            memory: 16Mi
-          limits:
-            memory: 64Mi
-      ha-mcp:
-        restartPolicy: Always
-        image:
-          repository: ghcr.io/homeassistant-ai/ha-mcp
-          tag: 7.14.2@sha256:7917b2d385e16e43f45f92fc72a757e5c0aec8d88b3cd69fe64f3b5106cbfe36
-        args:
-          - ha-mcp-web
-        env:
-          ENABLE_BETA_FEATURES: "true"
-          ENABLE_CODE_MODE: "false"
-          ENABLE_YAML_CONFIG_EDITING: "true"
-          ENABLE_YAML_EDIT_CONFIRM: "true"
-          ENABLE_YAML_PACKAGES_AUTOMATION: "true"
-          ENABLE_YAML_PACKAGES_SCENE: "true"
-          ENABLE_YAML_PACKAGES_SCRIPT: "true"
-          ENVIRONMENT: "production"
-          HAMCP_BACKUP_DIR: "/home/mcpuser/.ha-mcp/backups"
-          HAMCP_ENABLE_DEV_MODE: "false"
-          HAMCP_ENABLE_FILESYSTEM_TOOLS: "true"
-          HA_MCP_CONFIG_DIR: "/home/mcpuser/.ha-mcp"
-          HA_MCP_DISABLE_SETTINGS_UI: "true"
-          MCP_HEALTHZ: "true"
-          MCP_HOST: "127.0.0.1"
-          MCP_PORT: "8086"
-        envFrom:
-          - secretRef:
-              name: zeroclaw-ha-mcp
-        probes:
-          startup:
-            enabled: true
-            custom: true
-            spec:
-              exec:
-                command:
-                  - python
-                  - -c
-                  - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8086/healthz", timeout=1).close()
-              failureThreshold: 60
-              periodSeconds: 1
-        securityContext:
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          capabilities:
-            drop:
-              - ALL
-        resources:
-          requests:
-            cpu: 10m
-            memory: 64Mi
-          limits:
-            memory: 256Mi
-      # mcp-arr takes one Sonarr/Radarr per instance, so HD and UHD each get a
-      # sidecar. Prowlarr is shared, so both get the same instance.
-      mcp-arr-hd:
-        restartPolicy: Always
-        image: &mcp-arr-image
-          repository: ghcr.io/aplaceforallmystuff/mcp-arr
-          tag: 1.7.2@sha256:46f2356c2161a8561b6f5680429594cf34aaad0712d1a030f8d662b99556c415
-        env:
-          MCP_TRANSPORT: "http"
-          PORT: "3000"
-          PROWLARR_URL: &prowlarr-url "http://prowlarr.servarr.svc.cluster.local:9696"
-          PROWLARR_API_KEY: &prowlarr-api-key
-            valueFrom:
-              secretKeyRef:
-                name: &mcp-arr-secret zeroclaw-servarr-secrets
-                key: prowlarr_api_key
-          RADARR_URL: "http://radarr-hd.servarr.svc.cluster.local:7878"
-          RADARR_API_KEY:
-            valueFrom:
-              secretKeyRef:
-                name: *mcp-arr-secret
-                key: radarr_hd_api_key
-          SONARR_URL: "http://sonarr-hd.servarr.svc.cluster.local:8989"
-          SONARR_API_KEY:
-            valueFrom:
-              secretKeyRef:
-                name: *mcp-arr-secret
-                key: sonarr_hd_api_key
-        probes:
-          startup:
-            enabled: true
-            custom: true
-            spec:
-              exec:
-                command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health"]
-              failureThreshold: 30
-              periodSeconds: 1
-        securityContext: &mcp-arr-security
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          capabilities:
-            drop:
-              - ALL
-        resources: &mcp-arr-resources
-          requests:
-            cpu: 10m
-            memory: 48Mi
-          limits:
-            memory: 192Mi
-      mcp-arr-uhd:
-        restartPolicy: Always
-        image: *mcp-arr-image
-        env:
-          MCP_TRANSPORT: "http"
-          PORT: "43000"
-          PROWLARR_URL: *prowlarr-url
-          PROWLARR_API_KEY: *prowlarr-api-key
-          RADARR_URL: "http://radarr-uhd.servarr.svc.cluster.local:7878"
-          RADARR_API_KEY:
-            valueFrom:
-              secretKeyRef:
-                name: *mcp-arr-secret
-                key: radarr_uhd_api_key
-          SONARR_URL: "http://sonarr-uhd.servarr.svc.cluster.local:8989"
-          SONARR_API_KEY:
-            valueFrom:
-              secretKeyRef:
-                name: *mcp-arr-secret
-                key: sonarr_uhd_api_key
-        probes:
-          startup:
-            enabled: true
-            custom: true
-            spec:
-              exec:
-                command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:43000/health"]
-              failureThreshold: 30
-              periodSeconds: 1
-        securityContext: *mcp-arr-security
-        resources: *mcp-arr-resources
-      miniflux-mcp:
-        restartPolicy: Always
-        image:
-          repository: docker.io/jwonder/miniflux-mcp
-          tag: 0.7.0@sha256:19eeea47118e3d1696638729b229f9a84f467ba45d4f04805bcf29dd623cc2d8
-        env:
-          MCP_HTTP_ADDR: "127.0.0.1:8080"
-          MCP_TRANSPORT: "streamable-http"
-          MINIFLUX_URL: "http://miniflux.miniflux.svc.cluster.local:10091"
-        envFrom:
-          - secretRef:
-              name: zeroclaw-miniflux-mcp
-        probes:
-          startup:
-            enabled: true
-            custom: true
-            spec:
-              exec:
-                command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
-              failureThreshold: 30
-              periodSeconds: 1
-        securityContext:
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          runAsNonRoot: false
-          runAsUser: 0
-          runAsGroup: 0
-          capabilities:
-            drop:
-              - ALL
-        resources:
-          requests:
-            cpu: 10m
-            memory: 16Mi
-          limits:
-            memory: 64Mi
+        zeroclaw-trek-mcp,zeroclaw-yuvomi-mcp"
     containers:
       app:
         env:
-          LD_LIBRARY_PATH: *node-libs
+          LD_LIBRARY_PATH: &node-libs "/node-libs"
         envFrom:
           - secretRef:
               name: zeroclaw-floppy-mcp
@@ -322,50 +53,324 @@ controllers:
               name: zeroclaw-trek-mcp
           - secretRef:
               name: zeroclaw-yuvomi-mcp
+    defaultContainerOptions:
+      env:
+        TZ: "Asia/Jerusalem"
+    defaultContainerOptionsStrategy: merge
+    initContainers:
+      bootstrap:
+        args:
+          - |
+            set -eu
+            curl --proto '=https' --tlsv1.3 -L https://mise.run | sh
+            mise trust "${MISE_GLOBAL_CONFIG_FILE}"
+            mise --yes install
+            mise --yes prune --tools
+            if ! zeroclaw auth status |
+              grep -q '^[* ]*openai-codex:[^ ]* kind=OAuth'
+            then
+              zeroclaw auth login --model-provider openai-codex --import "${HOME}/.codex/auth.json"
+            fi
+        command:
+          - "/bin/sh"
+          - -c
+        dependsOn: install-libatomic
+        env:
+          HOME: "/zeroclaw-data"
+          LD_LIBRARY_PATH: *node-libs
+          MISE_GLOBAL_CONFIG_FILE: "$(HOME)/mise.toml"
+          PATH: "$(HOME)/.local/bin:$(HOME)/.local/share/mise/shims\
+                 :\
+                 /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+          ZEROCLAW_CONFIG_DIR: "$(HOME)"
+        image:
+          repository: "{{ .Values.controllers.zeroclaw.containers.app.image.repository }}"
+          tag: "{{ .Values.controllers.zeroclaw.containers.app.image.tag }}"
+        resources:
+          limits:
+            memory: 256Mi
+          requests:
+            cpu: 10m
+            memory: 32Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          readOnlyRootFilesystem: true
+      # Read-only ICS feed server (hromadkom/calendar-ics-mcp). Serves MCP
+      # Streamable HTTP on :8590; ICS_URL is injected from the secret below.
+      calendar-mcp:
+        env:
+          HTTP_BIND: "0.0.0.0:8590"
+          TZ_DEFAULT: "Asia/Jerusalem"
+        envFrom:
+          - secretRef:
+              name: zeroclaw-calendar-mcp
+        image:
+          repository: docker.io/hromadkom/calendar-ics-mcp
+          tag: 0.2.0@sha256:f7908aca3fd1bfd28cab74ca7d689a0311ca77a275c0e553b93a8aeee41b3467
+        probes:
+          startup:
+            custom: true
+            enabled: true
+            spec:
+              failureThreshold: 30
+              httpGet:
+                path: "/healthz"
+                port: 8590
+              periodSeconds: 1
+        resources:
+          limits:
+            memory: 64Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
+        restartPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          readOnlyRootFilesystem: true
+      ha-mcp:
+        args:
+          - ha-mcp-web
+        env:
+          ENABLE_BETA_FEATURES: "true"
+          ENABLE_CODE_MODE: "false"
+          ENABLE_YAML_CONFIG_EDITING: "true"
+          ENABLE_YAML_EDIT_CONFIRM: "true"
+          ENABLE_YAML_PACKAGES_AUTOMATION: "true"
+          ENABLE_YAML_PACKAGES_SCENE: "true"
+          ENABLE_YAML_PACKAGES_SCRIPT: "true"
+          ENVIRONMENT: "production"
+          HAMCP_BACKUP_DIR: "/home/mcpuser/.ha-mcp/backups"
+          HAMCP_ENABLE_DEV_MODE: "false"
+          HAMCP_ENABLE_FILESYSTEM_TOOLS: "true"
+          HA_MCP_CONFIG_DIR: "/home/mcpuser/.ha-mcp"
+          HA_MCP_DISABLE_SETTINGS_UI: "true"
+          MCP_HEALTHZ: "true"
+          MCP_HOST: "127.0.0.1"
+          MCP_PORT: "8086"
+        envFrom:
+          - secretRef:
+              name: zeroclaw-ha-mcp
+        image:
+          repository: ghcr.io/homeassistant-ai/ha-mcp
+          tag: 7.14.2@sha256:7917b2d385e16e43f45f92fc72a757e5c0aec8d88b3cd69fe64f3b5106cbfe36
+        probes:
+          startup:
+            custom: true
+            enabled: true
+            spec:
+              exec:
+                command:
+                  - python
+                  - -c
+                  - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8086/healthz", timeout=1).close()
+              failureThreshold: 60
+              periodSeconds: 1
+        resources:
+          limits:
+            memory: 256Mi
+          requests:
+            cpu: 10m
+            memory: 64Mi
+        restartPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          readOnlyRootFilesystem: true
+      install-libatomic:
+        args:
+          - |
+            const { copyFileSync, globSync } = require('node:fs');
+            copyFileSync(globSync('/usr/lib/*/libatomic.so.1')[0], '/node-libs/libatomic.so.1');
+        command:
+          - "/nodejs/bin/node"
+          - -e
+        image:
+          repository: gcr.io/distroless/nodejs26-debian13
+          tag: latest
+        resources:
+          limits:
+            memory: 128Mi
+          requests:
+            cpu: 10m
+            memory: 32Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          readOnlyRootFilesystem: true
+      # mcp-arr takes one Sonarr/Radarr per instance, so HD and UHD each get a
+      # sidecar. Prowlarr is shared, so both get the same instance.
+      mcp-arr-hd:
+        env:
+          MCP_TRANSPORT: "http"
+          PORT: "3000"
+          PROWLARR_API_KEY: &prowlarr-api-key
+            valueFrom:
+              secretKeyRef:
+                key: prowlarr_api_key
+                name: &mcp-arr-secret zeroclaw-servarr-secrets
+          PROWLARR_URL: &prowlarr-url "http://prowlarr.servarr.svc.cluster.local:9696"
+          RADARR_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                key: radarr_hd_api_key
+                name: *mcp-arr-secret
+          RADARR_URL: "http://radarr-hd.servarr.svc.cluster.local:7878"
+          SONARR_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                key: sonarr_hd_api_key
+                name: *mcp-arr-secret
+          SONARR_URL: "http://sonarr-hd.servarr.svc.cluster.local:8989"
+        image: &mcp-arr-image
+          repository: ghcr.io/aplaceforallmystuff/mcp-arr
+          tag: 1.7.2@sha256:46f2356c2161a8561b6f5680429594cf34aaad0712d1a030f8d662b99556c415
+        probes:
+          startup:
+            custom: true
+            enabled: true
+            spec:
+              exec:
+                command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health"]
+              failureThreshold: 30
+              periodSeconds: 1
+        resources: &mcp-arr-resources
+          limits:
+            memory: 192Mi
+          requests:
+            cpu: 10m
+            memory: 48Mi
+        restartPolicy: Always
+        securityContext: &mcp-arr-security
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          readOnlyRootFilesystem: true
+      mcp-arr-uhd:
+        env:
+          MCP_TRANSPORT: "http"
+          PORT: "43000"
+          PROWLARR_API_KEY: *prowlarr-api-key
+          PROWLARR_URL: *prowlarr-url
+          RADARR_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                key: radarr_uhd_api_key
+                name: *mcp-arr-secret
+          RADARR_URL: "http://radarr-uhd.servarr.svc.cluster.local:7878"
+          SONARR_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                key: sonarr_uhd_api_key
+                name: *mcp-arr-secret
+          SONARR_URL: "http://sonarr-uhd.servarr.svc.cluster.local:8989"
+        image: *mcp-arr-image
+        probes:
+          startup:
+            custom: true
+            enabled: true
+            spec:
+              exec:
+                command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:43000/health"]
+              failureThreshold: 30
+              periodSeconds: 1
+        resources: *mcp-arr-resources
+        restartPolicy: Always
+        securityContext: *mcp-arr-security
+      miniflux-mcp:
+        env:
+          MCP_HTTP_ADDR: "127.0.0.1:8080"
+          MCP_TRANSPORT: "streamable-http"
+          MINIFLUX_URL: "http://miniflux.miniflux.svc.cluster.local:10091"
+        envFrom:
+          - secretRef:
+              name: zeroclaw-miniflux-mcp
+        image:
+          repository: docker.io/jwonder/miniflux-mcp
+          tag: 0.7.0@sha256:19eeea47118e3d1696638729b229f9a84f467ba45d4f04805bcf29dd623cc2d8
+        probes:
+          startup:
+            custom: true
+            enabled: true
+            spec:
+              exec:
+                command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+              failureThreshold: 30
+              periodSeconds: 1
+        resources:
+          limits:
+            memory: 64Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
+        restartPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 0
+          runAsNonRoot: false
+          runAsUser: 0
 persistence:
-  zeroclaw:
-    globalMounts: []
+  codex-auth:
     advancedMounts:
       zeroclaw:
-        app:
-          - path: "/zeroclaw-data"
         bootstrap:
-          - path: "/zeroclaw-data"
+          - path: "/zeroclaw-data/.codex/auth.json"
+            readOnly: true
+            subPath: "auth.json"
+    name: zeroclaw-auth-codex
+    type: secret
   config:
-    globalMounts: []
     advancedMounts:
       zeroclaw:
         app:
           - path: "/zeroclaw-data/config.toml"
-            subPath: "config.toml"
             readOnly: true
+            subPath: "config.toml"
         bootstrap:
           - path: "/zeroclaw-data/config.toml"
+            readOnly: true
             subPath: "config.toml"
-            readOnly: true
-  secret-key:
     globalMounts: []
-    defaultMode: 0400
+  ha-mcp-data:
     advancedMounts:
       zeroclaw:
-        app:
-          - path: "/zeroclaw-data/.secret_key"
-            subPath: "secret-key"
-            readOnly: true
-        bootstrap:
-          - path: "/zeroclaw-data/.secret_key"
-            subPath: "secret-key"
-            readOnly: true
-  tmp:
-    globalMounts: []
-    advancedMounts:
-      zeroclaw:
-        app:
-          - path: "/tmp"
-        bootstrap:
-          - path: "/tmp"
-  node-libs:
+        ha-mcp:
+          - path: "/home/mcpuser/.ha-mcp"
     type: emptyDir
+  ha-mcp-tmp:
+    advancedMounts:
+      zeroclaw:
+        ha-mcp:
+          - path: "/tmp"
+    type: emptyDir
+  mise:
+    advancedMounts:
+      zeroclaw:
+        app:
+          - path: "/zeroclaw-data/mise.toml"
+            readOnly: true
+            subPath: "mise.toml"
+        bootstrap:
+          - path: "/zeroclaw-data/mise.toml"
+            readOnly: true
+            subPath: "mise.toml"
+    name: zeroclaw-mise
+    type: configMap
+  node-libs:
     advancedMounts:
       zeroclaw:
         app:
@@ -376,37 +381,33 @@ persistence:
             readOnly: true
         install-libatomic:
           - path: "/node-libs"
-  codex-auth:
-    type: secret
-    name: zeroclaw-auth-codex
-    advancedMounts:
-      zeroclaw:
-        bootstrap:
-          - path: "/zeroclaw-data/.codex/auth.json"
-            subPath: "auth.json"
-            readOnly: true
-  mise:
-    type: configMap
-    name: zeroclaw-mise
+    type: emptyDir
+  secret-key:
     advancedMounts:
       zeroclaw:
         app:
-          - path: "/zeroclaw-data/mise.toml"
-            subPath: "mise.toml"
+          - path: "/zeroclaw-data/.secret_key"
             readOnly: true
+            subPath: "secret-key"
         bootstrap:
-          - path: "/zeroclaw-data/mise.toml"
-            subPath: "mise.toml"
+          - path: "/zeroclaw-data/.secret_key"
             readOnly: true
-  ha-mcp-data:
-    type: emptyDir
+            subPath: "secret-key"
+    defaultMode: 0400
+    globalMounts: []
+  tmp:
     advancedMounts:
       zeroclaw:
-        ha-mcp:
-          - path: "/home/mcpuser/.ha-mcp"
-  ha-mcp-tmp:
-    type: emptyDir
-    advancedMounts:
-      zeroclaw:
-        ha-mcp:
+        app:
           - path: "/tmp"
+        bootstrap:
+          - path: "/tmp"
+    globalMounts: []
+  zeroclaw:
+    advancedMounts:
+      zeroclaw:
+        app:
+          - path: "/zeroclaw-data"
+        bootstrap:
+          - path: "/zeroclaw-data"
+    globalMounts: []

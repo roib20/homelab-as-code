@@ -230,7 +230,7 @@ url = "http://127.0.0.1:8080/mcp"
 
 [[mcp.servers]]
 command = "tandoor-recipes-mcp"
-env = { TANDOOR_URL = "http://tandoor-recipes.tandoor.svc.cluster.local:10029", TANDOOR_MCP_PROFILE = "full" }
+env = { TANDOOR_MCP_PROFILE = "full", TANDOOR_URL = "http://tandoor-recipes.tandoor.svc.cluster.local:10029" }
 name = "tandoor-mcp"
 transport = "stdio"
 
@@ -267,6 +267,9 @@ url = "https://gitmcp.io/zeroclaw-labs/zeroclaw"
 [mcp_bundles.arr]
 servers = ["mcp-arr-hd", "mcp-arr-uhd"]
 
+[mcp_bundles.articles]
+servers = ["karakeep", "miniflux"]
+
 [mcp_bundles.calendar]
 servers = ["calendar"]
 
@@ -284,9 +287,6 @@ servers = ["floppy_1"]
 
 [mcp_bundles.media-2]
 servers = ["floppy_2"]
-
-[mcp_bundles.articles]
-servers = ["karakeep", "miniflux"]
 
 [mcp_bundles.tandoor]
 servers = ["tandoor-mcp"]
@@ -397,19 +397,6 @@ auto_approve = [
   "git_operations",
   "glob_search",
   "image_info",
-  "mcp_prompts",
-  "mcp_resources",
-  "memory_recall",
-  "memory_store",
-  "send_via",
-  "sessions_current",
-  "sessions_history",
-  "sessions_list",
-  "tool_search",
-  "TodoWrite",
-  "weather",
-  "web_fetch",
-  "web_search_tool",
   "mcp-arr-hd__arr_search_all",
   "mcp-arr-hd__arr_status",
   "mcp-arr-hd__fetch",
@@ -495,13 +482,26 @@ auto_approve = [
   "mcp-arr-uhd__trash_get_profile",
   "mcp-arr-uhd__trash_get_quality_sizes",
   "mcp-arr-uhd__trash_list_custom_formats",
-  "mcp-arr-uhd__trash_list_profiles"
+  "mcp-arr-uhd__trash_list_profiles",
+  "mcp_prompts",
+  "mcp_resources",
+  "memory_recall",
+  "memory_store",
+  "send_via",
+  "sessions_current",
+  "sessions_history",
+  "sessions_list",
+  "TodoWrite",
+  "tool_search",
+  "weather",
+  "web_fetch",
+  "web_search_tool",
 ]
 level = "supervised"
 
 [risk_profiles.assistant]
 allowed_commands = [
-  # Default allowed commands for Unix platforms:
+  # Default Unix commands plus additional tools:
   # https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/crates/zeroclaw-config/src/policy.rs
   "cargo",
   "cat",
@@ -511,6 +511,7 @@ allowed_commands = [
   "echo",
   "find",
   "free",
+  "gh",
   "git",
   "grep",
   "head",
@@ -519,18 +520,16 @@ allowed_commands = [
   "node",
   "npm",
   "pip",
+  "printf",
   "pwd",
   "python",
   "python3",
+  "resvg",
+  "rg",
   "tail",
   "uname",
   "uptime",
   "wc",
-  # Additional allowed commands
-  "gh",
-  "printf",
-  "resvg",
-  "rg"
 ]
 auto_approve = [
   "ask_user",
@@ -541,20 +540,6 @@ auto_approve = [
   "file_write",
   "git_operations",
   "glob_search",
-  "image_info",
-  "mcp_prompts",
-  "mcp_resources",
-  "memory_recall",
-  "memory_store",
-  "send_via",
-  "sessions_current",
-  "sessions_history",
-  "sessions_list",
-  "tool_search",
-  "TodoWrite",
-  "weather",
-  "web_fetch",
-  "web_search_tool",
   "ha-mcp__ha_bulk_control",
   "ha-mcp__ha_call_service",
   "ha-mcp__ha_config_get_automation",
@@ -588,7 +573,21 @@ auto_approve = [
   "ha-mcp__ha_list_floors_areas",
   "ha-mcp__ha_list_services",
   "ha-mcp__ha_report_issue",
-  "ha-mcp__ha_search"
+  "ha-mcp__ha_search",
+  "image_info",
+  "mcp_prompts",
+  "mcp_resources",
+  "memory_recall",
+  "memory_store",
+  "send_via",
+  "sessions_current",
+  "sessions_history",
+  "sessions_list",
+  "TodoWrite",
+  "tool_search",
+  "weather",
+  "web_fetch",
+  "web_search_tool",
 ]
 level = "supervised"
 
@@ -613,11 +612,6 @@ auto_approve = [
   "sessions_current",
   "sessions_history",
   "sessions_list",
-  "tool_search",
-  "TodoWrite",
-  "weather",
-  "web_fetch",
-  "web_search_tool",
   "tandoor-mcp__add_recipe_to_shopping_list",
   "tandoor-mcp__auto_meal_plan",
   "tandoor-mcp__bulk_check_shopping_entries",
@@ -683,7 +677,12 @@ auto_approve = [
   "tandoor-mcp__update_cook_log",
   "tandoor-mcp__update_meal_plan",
   "tandoor-mcp__update_shopping_entry",
-  "tandoor-mcp__update_shopping_list_recipe"
+  "tandoor-mcp__update_shopping_list_recipe",
+  "TodoWrite",
+  "tool_search",
+  "weather",
+  "web_fetch",
+  "web_search_tool",
 ]
 level = "supervised"
 
@@ -693,29 +692,13 @@ level = "supervised"
 auto_approve = [
   "ask_user",
   "calculator",
+  "calendar__feed_info",
+  "calendar__get_events",
+  "calendar__get_events_range",
   "content_search",
   "file_edit",
   "file_read",
   "file_write",
-  "git_operations",
-  "glob_search",
-  "image_info",
-  "mcp_prompts",
-  "mcp_resources",
-  "memory_recall",
-  "memory_store",
-  "send_via",
-  "sessions_current",
-  "sessions_history",
-  "sessions_list",
-  "tool_search",
-  "TodoWrite",
-  "weather",
-  "web_fetch",
-  "web_search_tool",
-  "calendar__feed_info",
-  "calendar__get_events",
-  "calendar__get_events_range",
   "garmin__count_activities",
   "garmin__get_activities",
   "garmin__get_activities_by_date",
@@ -811,7 +794,23 @@ auto_approve = [
   "garmin__get_weigh_ins",
   "garmin__get_workout_by_id",
   "garmin__get_workouts",
-  "garmin__search_foods"
+  "garmin__search_foods",
+  "git_operations",
+  "glob_search",
+  "image_info",
+  "mcp_prompts",
+  "mcp_resources",
+  "memory_recall",
+  "memory_store",
+  "send_via",
+  "sessions_current",
+  "sessions_history",
+  "sessions_list",
+  "TodoWrite",
+  "tool_search",
+  "weather",
+  "web_fetch",
+  "web_search_tool",
 ]
 level = "supervised"
 
@@ -834,8 +833,8 @@ auto_approve = [
   "sessions_current",
   "sessions_history",
   "sessions_list",
-  "tool_search",
   "TodoWrite",
+  "tool_search",
   "weather",
   "web_fetch",
   "web_search_tool",
@@ -847,7 +846,7 @@ auto_approve = [
   "yuvomi_mcp__list_api_operations",
   "yuvomi_mcp__list_shopping_items",
   "yuvomi_mcp__list_tasks",
-  "yuvomi_mcp__list_upcoming_events"
+  "yuvomi_mcp__list_upcoming_events",
 ]
 level = "supervised"
 
@@ -861,22 +860,6 @@ auto_approve = [
   "file_edit",
   "file_read",
   "file_write",
-  "git_operations",
-  "glob_search",
-  "image_info",
-  "mcp_prompts",
-  "mcp_resources",
-  "memory_recall",
-  "memory_store",
-  "send_via",
-  "sessions_current",
-  "sessions_history",
-  "sessions_list",
-  "tool_search",
-  "TodoWrite",
-  "weather",
-  "web_fetch",
-  "web_search_tool",
   "floppy_1__get_discover",
   "floppy_1__get_history",
   "floppy_1__get_home",
@@ -909,6 +892,9 @@ auto_approve = [
   "floppy_2__search_tracked_media",
   "floppy_2__track_media",
   "floppy_2__update_progress",
+  "git_operations",
+  "glob_search",
+  "image_info",
   "mcp-arr-hd__arr_search_all",
   "mcp-arr-hd__arr_status",
   "mcp-arr-hd__fetch",
@@ -994,7 +980,20 @@ auto_approve = [
   "mcp-arr-uhd__trash_get_profile",
   "mcp-arr-uhd__trash_get_quality_sizes",
   "mcp-arr-uhd__trash_list_custom_formats",
-  "mcp-arr-uhd__trash_list_profiles"
+  "mcp-arr-uhd__trash_list_profiles",
+  "mcp_prompts",
+  "mcp_resources",
+  "memory_recall",
+  "memory_store",
+  "send_via",
+  "sessions_current",
+  "sessions_history",
+  "sessions_list",
+  "TodoWrite",
+  "tool_search",
+  "weather",
+  "web_fetch",
+  "web_search_tool",
 ]
 level = "supervised"
 
@@ -1013,10 +1012,43 @@ auto_approve = [
   "glob_search",
   "http_request",
   "image_info",
+  "karakeep__get-bookmark",
+  "karakeep__get-bookmark-content",
+  "karakeep__get-list",
+  "karakeep__get-lists",
+  "karakeep__get-tag",
+  "karakeep__get-tag-bookmarks",
+  "karakeep__get-tags",
+  "karakeep__search-bookmarks",
   "mcp_prompts",
   "mcp_resources",
   "memory_recall",
   "memory_store",
+  "miniflux__create_feed",
+  "miniflux__discover",
+  "miniflux__export",
+  "miniflux__fetch_counters",
+  "miniflux__fetch_original_content",
+  "miniflux__get_categories",
+  "miniflux__get_category_entries",
+  "miniflux__get_category_entry",
+  "miniflux__get_category_feeds",
+  "miniflux__get_enclosure",
+  "miniflux__get_entries",
+  "miniflux__get_entry",
+  "miniflux__get_feed",
+  "miniflux__get_feed_entries",
+  "miniflux__get_feed_entry",
+  "miniflux__get_feed_icon",
+  "miniflux__get_feeds",
+  "miniflux__get_icon",
+  "miniflux__get_me",
+  "miniflux__get_user_by_id",
+  "miniflux__get_user_by_username",
+  "miniflux__get_users",
+  "miniflux__get_version",
+  "miniflux__healthcheck",
+  "miniflux__update_feed",
   "send_via",
   "sessions_current",
   "sessions_history",
@@ -1026,39 +1058,6 @@ auto_approve = [
   "weather",
   "web_fetch",
   "web_search_tool",
-  "karakeep__get-bookmark",
-  "karakeep__get-bookmark-content",
-  "karakeep__get-list",
-  "karakeep__get-lists",
-  "karakeep__get-tag",
-  "karakeep__get-tag-bookmarks",
-  "karakeep__get-tags",
-  "karakeep__search-bookmarks",
-  "miniflux__create_feed",
-  "miniflux__fetch_counters",
-  "miniflux__get_categories",
-  "miniflux__get_category_entries",
-  "miniflux__get_category_feeds",
-  "miniflux__get_entries",
-  "miniflux__get_entry",
-  "miniflux__get_feed",
-  "miniflux__get_feed_entry",
-  "miniflux__get_feed_entries",
-  "miniflux__get_feed_icon",
-  "miniflux__get_feeds",
-  "miniflux__get_me",
-  "miniflux__get_users",
-  "miniflux__get_user_by_id",
-  "miniflux__get_user_by_username",
-  "miniflux__get_category_entry",
-  "miniflux__fetch_original_content",
-  "miniflux__discover",
-  "miniflux__export",
-  "miniflux__get_enclosure",
-  "miniflux__get_icon",
-  "miniflux__get_version",
-  "miniflux__healthcheck",
-  "miniflux__update_feed"
 ]
 level = "supervised"
 
@@ -1084,11 +1083,8 @@ auto_approve = [
   "sessions_current",
   "sessions_history",
   "sessions_list",
-  "tool_search",
   "TodoWrite",
-  "weather",
-  "web_fetch",
-  "web_search_tool",
+  "tool_search",
   "trek_mcp__assign_place_to_day",
   "trek_mcp__bulk_update_places",
   "trek_mcp__copy_trip",
@@ -1150,7 +1146,10 @@ auto_approve = [
   "trek_mcp__update_tag",
   "trek_mcp__update_transport",
   "trek_mcp__update_trip",
-  "trvl__travel"
+  "trvl__travel",
+  "weather",
+  "web_fetch",
+  "web_search_tool",
 ]
 level = "supervised"
 

@@ -1,35 +1,35 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
+configMapGenerator:
+  - envs:
+      - /tmp/env-vars.env
+    name: env-vars
+  - behavior: replace
+    files:
+      - config.toml=files/config.toml
+    name: zeroclaw-config
+    options:
+      disableNameSuffixHash: true
+  - files:
+      - mise.toml=files/mise.toml
+    name: zeroclaw-mise
+    options:
+      disableNameSuffixHash: true
+helmCharts:
+  - additionalValuesFiles:
+      - values-override.yaml
+    includeCRDs: true
+    name: app-template
+    namespace: zeroclaw
+    releaseName: zeroclaw
+    repo: oci://ghcr.io/bjw-s-labs/helm
+    valuesFile: ../../base/values.yaml
+    version: 5.4.0
 kind: Kustomization
 namespace: zeroclaw
+replacements:
+  - path: replacements.yaml
 resources:
   - ../../base
   - external-secrets
   - resources/ingress.yaml
-helmCharts:
-  - name: app-template
-    repo: oci://ghcr.io/bjw-s-labs/helm
-    version: 5.4.0
-    releaseName: zeroclaw
-    namespace: zeroclaw
-    valuesFile: ../../base/values.yaml
-    additionalValuesFiles:
-      - values-override.yaml
-    includeCRDs: true
-configMapGenerator:
-  - name: env-vars
-    envs:
-      - /tmp/env-vars.env
-  - name: zeroclaw-config
-    behavior: replace
-    files:
-      - config.toml=files/config.toml
-    options:
-      disableNameSuffixHash: true
-  - name: zeroclaw-mise
-    files:
-      - mise.toml=files/mise.toml
-    options:
-      disableNameSuffixHash: true
-replacements:
-  - path: replacements.yaml
