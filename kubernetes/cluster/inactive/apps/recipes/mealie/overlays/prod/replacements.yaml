@@ -22,14 +22,14 @@
       options:
         delimiter: "."
         index: 1
-    # Public app BASE_URL in mealie-api secret
+    # Public app URL and OIDC groups
     - select:
-        kind: Secret
-        name: mealie-api
+        kind: Deployment
+        name: mealie
       fieldPaths:
-        - stringData.BASE_URL
-        - stringData.OIDC_USER_GROUP
-        - stringData.OIDC_ADMIN_GROUP
+        - spec.template.spec.containers.[name=mealie].env.[name=BASE_URL].value
+        - spec.template.spec.containers.[name=mealie].env.[name=OIDC_ADMIN_GROUP].value
+        - spec.template.spec.containers.[name=mealie].env.[name=OIDC_USER_GROUP].value
       options:
         delimiter: "."
         index: 1

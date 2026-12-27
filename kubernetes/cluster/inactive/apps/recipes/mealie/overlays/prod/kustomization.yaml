@@ -9,7 +9,7 @@ resources:
 helmCharts:
   - name: mealie
     repo: oci://oci.trueforge.org/truecharts
-    version: 29.4.0
+    version: 30.0.0
     releaseName: mealie
     namespace: mealie
     valuesFile: ../../base/values.yaml
@@ -27,26 +27,3 @@ configMapGenerator:
       disableNameSuffixHash: true
 replacements:
   - path: replacements.yaml
-patches:
-  - patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: mealie
-        namespace: mealie
-      spec:
-        template:
-          spec:
-            containers:
-              - name: mealie
-                env:
-                  - name: DB_ENGINE
-                    value: postgres
-                    valueFrom: null
-                  - name: POSTGRES_URL_OVERRIDE
-                    value: null
-                    valueFrom:
-                      $patch: replace
-                      secretKeyRef:
-                        name: mealie-postgres-app
-                        key: uri

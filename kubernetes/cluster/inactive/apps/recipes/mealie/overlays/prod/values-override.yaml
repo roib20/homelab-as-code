@@ -7,8 +7,57 @@ global:
 cnpg:
   main:
     enabled: false
+dependencies:
+  postgresql:
+    enabled: false
+persistence:
+  postgres-ca:
+    enabled: true
+    type: secret
+    objectName: mealie-postgres-ca
+    expandObjectName: false
+    items:
+      - key: ca.crt
+        path: ca.crt
+    targetSelector:
+      main:
+        main:
+          mountPath: /postgres-ca
+          readOnly: true
 workload:
   main:
     podSpec:
       annotations:
-        secret.reloader.stakater.com/reload: "mealie-api,mealie-frontend,mealie-kanidm-oauth2-credentials,mealie-postgres-app"
+        secret.reloader.stakater.com/reload: "mealie-api,mealie-kanidm-oauth2-credentials,mealie-postgres-app,mealie-postgres-ca,mealie-proxy"
+      containers:
+        main:
+          env:
+            DB_ENGINE: postgres
+            PGCHANNELBINDING: require
+            PGSSLMODE: verify-full
+            PGSSLROOTCERT: /postgres-ca/ca.crt
+            POSTGRES_DB:
+              secretKeyRef:
+                expandObjectName: false
+                name: mealie-postgres-app
+                key: dbname
+            POSTGRES_PASSWORD:
+              secretKeyRef:
+                expandObjectName: false
+                name: mealie-postgres-app
+                key: password
+            POSTGRES_PORT:
+              secretKeyRef:
+                expandObjectName: false
+                name: mealie-postgres-app
+                key: port
+            POSTGRES_SERVER:
+              secretKeyRef:
+                expandObjectName: false
+                name: mealie-postgres-app
+                key: host
+            POSTGRES_USER:
+              secretKeyRef:
+                expandObjectName: false
+                name: mealie-postgres-app
+                key: username
