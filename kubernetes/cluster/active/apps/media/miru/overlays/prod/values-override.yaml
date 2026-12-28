@@ -6,7 +6,7 @@ auth:
 database:
   engine: postgres
   postgres:
-    url: "jdbc:postgresql://miru-postgres-rw.miru.svc:5432/miru?sslmode=verify-full&sslrootcert=/postgres-ca/ca.crt"
+    url: "jdbc:postgresql://miru-postgres-rw.miru.svc:5432/miru?sslmode=verify-full&sslrootcert=/postgres-ca/ca.crt&channelBinding=require"
     user: miru
 
 extraEnv:
