@@ -69,6 +69,7 @@ spec:
         - group: bookorbit-users
           values:
             - library_download
+            - discover_external
             - book_request_access
             - kobo_sync
             - koreader_sync
