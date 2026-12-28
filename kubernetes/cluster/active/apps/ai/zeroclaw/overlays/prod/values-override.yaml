@@ -7,7 +7,7 @@ controllers:
         TZ: "Asia/Jerusalem"
     annotations:
       configmap.reloader.stakater.com/reload: "zeroclaw-config,zeroclaw-mise"
-      secret.reloader.stakater.com/reload: "zeroclaw-auth-codex,zeroclaw-calendar-mcp,zeroclaw-garmin-mcp,zeroclaw-groq-api-key,\
+      secret.reloader.stakater.com/reload: "zeroclaw-auth-codex,zeroclaw-calendar-mcp,zeroclaw-floppy-mcp,zeroclaw-garmin-mcp,zeroclaw-groq-api-key,\
         zeroclaw-ha-mcp,zeroclaw-secret-key,zeroclaw-servarr-secrets,zeroclaw-tandoor-mcp,\
         zeroclaw-telegram-arr-bot,zeroclaw-telegram-chef-bot,zeroclaw-telegram-coach-bot,\
         zeroclaw-telegram-default-bot,zeroclaw-telegram-household-bot,\
@@ -287,6 +287,8 @@ controllers:
         env:
           LD_LIBRARY_PATH: *node-libs
         envFrom:
+          - secretRef:
+              name: zeroclaw-floppy-mcp
           - secretRef:
               name: zeroclaw-garmin-mcp
           - secretRef:
