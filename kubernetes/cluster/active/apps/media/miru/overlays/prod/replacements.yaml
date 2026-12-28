@@ -1,0 +1,52 @@
+---
+- source:
+    kind: ConfigMap
+    name: env-vars
+    fieldPath: "data.FQDN_01"
+  targets:
+    - select:
+        kind: HTTPRoute
+        name: miru
+      fieldPaths:
+        - "spec.hostnames.0"
+      options:
+        delimiter: "."
+        index: 1
+    - select:
+        kind: ConfigMap
+        name: miru-config
+      fieldPaths:
+        - "data.MEDIA_SERVER_JELLYFIN_EXTERNAL_URL"
+      options:
+        delimiter: "."
+        index: 1
+    - select:
+        kind: Deployment
+        name: miru
+      fieldPaths:
+        - "spec.template.spec.containers.[name=miru].env.[name=OIDC_AUTH_HOST].value"
+      options:
+        delimiter: "."
+        index: 1
+- source:
+    kind: HTTPRoute
+    name: miru
+    fieldPath: "spec.hostnames.0"
+  targets:
+    - select:
+        kind: KanidmOAuth2Client
+        name: miru
+      fieldPaths:
+        - "spec.origin"
+        - "spec.redirectUrl.0"
+      options:
+        delimiter: "/"
+        index: 2
+    - select:
+        kind: ConfigMap
+        name: miru-config
+      fieldPaths:
+        - "data.OIDC_REDIRECT_URI"
+      options:
+        delimiter: "/"
+        index: 2
