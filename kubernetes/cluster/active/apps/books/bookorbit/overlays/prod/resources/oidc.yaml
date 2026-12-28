@@ -57,6 +57,7 @@ data:
       ('library_generate_read_aloud'),
       ('library_generate_story_guide'),
       ('book_dock_access'),
+      ('discover_external'),
       ('book_request_access'),
       ('demo_restricted'),
       ('kobo_sync'),

@@ -40,6 +40,7 @@ spec:
             - library_generate_read_aloud
             - library_generate_story_guide
             - book_dock_access
+            - discover_external
             - book_request_access
             - kobo_sync
             - koreader_sync
