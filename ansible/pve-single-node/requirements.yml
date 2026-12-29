@@ -1,11 +1,13 @@
 ---
 roles:
-  # https://galaxy.ansible.com/ui/standalone/roles/geerlingguy/docker/
   - name: geerlingguy.docker
-    version: "8.0.0"
-    source: https://galaxy.ansible.com
+    src: https://github.com/geerlingguy/ansible-role-docker.git
+    scm: git
+    version: "1d3968dbf0df48515ffda0f6561cbd25206f502a"  # 8.0.0
 collections:
-  # https://galaxy.ansible.com/ui/repo/published/community/general/
-  - name: community.general
-    version: ">=13.4.0"
-    source: https://galaxy.ansible.com
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: "049524674b13ad9782849c427266935c8ec61954"  # 13.4.0
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: "5f70dd8678885157cb186e8b64382a30cab3e12f"  # 1.1.5
