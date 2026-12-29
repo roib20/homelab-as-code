@@ -2,7 +2,7 @@
 collections:
   - name: https://github.com/ansible-collections/kubernetes.core.git
     type: git
-    version: "e91b3171ea9bb55f2fc0c3fc7ab06fb571f05ddc"  # 6.6.0
+    version: "a58580960110c95154d925dda47f7bfa1ac4aea5"  # 7.0.0
   - name: https://github.com/bitwarden/sm-ansible.git
     type: git
     version: "3cfa88f30014083cf87f05439db21255d2660296"  # 1.0.2
