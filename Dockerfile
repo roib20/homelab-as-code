@@ -217,7 +217,8 @@ FROM ansible AS ansible-requirements
 COPY --link "ansible/galaxy-requirements.yml" "/requirements.yml"
 
 # Install Ansible requirements
-RUN ansible-galaxy install -r "/requirements.yml" --force
+RUN apk add --no-cache git \
+    && ansible-galaxy install -r "/requirements.yml" --force
 
 # Use venv for Ansible
 ENV VIRTUAL_ENV="/opt/venv"

@@ -1,10 +1,11 @@
 ---
 collections:
-  # https://galaxy.ansible.com/ui/repo/published/community/general/
-  - name: community.general
-    version: ">=13.4.0"
-    source: https://galaxy.ansible.com
-  # https://galaxy.ansible.com/ui/repo/published/kubernetes/core/
-  - name: kubernetes.core
-    version: ">=6.6.0"
-    source: https://galaxy.ansible.com
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: "cc761228a823927e5e9e85a6d8b0683aa0269ddd"  # 14.1.0
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: "5f70dd8678885157cb186e8b64382a30cab3e12f"  # 1.1.5
+  - name: https://github.com/ansible-collections/kubernetes.core.git
+    type: git
+    version: "a58580960110c95154d925dda47f7bfa1ac4aea5"  # 7.0.0
