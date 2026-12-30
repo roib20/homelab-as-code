@@ -25,7 +25,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/bretzel-app/crumbs
-          tag: 0.38.0@sha256:61ac82d4f20ab26b68ea4903f81b65920820970014bbb43d236841e05de91a6b
+          tag: 0.40.0@sha256:b0dfb4ffa090e704f42f0fe7ee0bac629b2383bec868c407c871c6eedfd479c7
         env:
           NODE_ENV: production
           PORT: &port 3000
