@@ -6,7 +6,7 @@ resources:
 helmCharts:
   - name: sonarr
     repo: oci://oci.trueforge.org/truecharts
-    version: 29.3.1
+    version: 29.3.2
     releaseName: sonarr-uhd
     namespace: servarr
     valuesFile: ../../base/values.yaml
