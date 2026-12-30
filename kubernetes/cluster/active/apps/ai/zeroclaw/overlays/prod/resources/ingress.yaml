@@ -2,7 +2,6 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: zeroclaw
   annotations:
     gethomepage.dev/description: Personal AI assistant.
     gethomepage.dev/enabled: "true"
@@ -10,6 +9,7 @@ metadata:
     gethomepage.dev/icon: https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/master/docs/book/theme/favicon.svg
     gethomepage.dev/name: ZeroClaw
     gethomepage.dev/pod-selector: "app.kubernetes.io/instance=zeroclaw"
+    gethomepage.dev/widget.headers.Authorization: "Bearer {{HOMEPAGE_VAR_ZEROCLAW_TOKEN}}"
     gethomepage.dev/widget.mappings.0.field: "channels"
     gethomepage.dev/widget.mappings.0.format: "size"
     gethomepage.dev/widget.mappings.0.label: "Channels"
@@ -22,19 +22,20 @@ metadata:
     gethomepage.dev/widget.type: "customapi"
     gethomepage.dev/widget.url: "http://zeroclaw.zeroclaw.svc.cluster.local:42617/api/status"
     tailscale.com/proxy-group: ingress-proxies
+  name: zeroclaw
 spec:
   ingressClassName: tailscale
   rules:
     - host: "zeroclaw.${FQDN_02}"
       http:
         paths:
-          - path: /
-            pathType: Prefix
-            backend:
+          - backend:
               service:
                 name: zeroclaw
                 port:
                   name: gateway
+            path: /
+            pathType: Prefix
   tls:
     - hosts:
         - "zeroclaw.${FQDN_02}"

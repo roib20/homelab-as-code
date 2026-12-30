@@ -1,15 +1,29 @@
 ---
 - source:
+    fieldPath: "data.FQDN_02"
     kind: ConfigMap
     name: env-vars
-    fieldPath: "data.FQDN_02"
   targets:
-    - select:
-        kind: Ingress
-        name: zeroclaw
-      fieldPaths:
+    - fieldPaths:
         - spec.rules.0.host
         - spec.tls.0.hosts.0
       options:
         delimiter: "."
         index: 1
+      select:
+        kind: Ingress
+        name: zeroclaw
+- source:
+    fieldPath: spec.rules.0.host
+    kind: Ingress
+    name: zeroclaw
+  targets:
+    - fieldPaths:
+        - spec.origin
+        - spec.redirectUrl.0
+      options:
+        delimiter: "/"
+        index: 2
+      select:
+        kind: KanidmOAuth2Client
+        name: zeroclaw

@@ -8,12 +8,12 @@ resources:
   - zeroclaw-garmin-mcp.yaml.externalsecret
   - zeroclaw-groq-api-key.yaml.externalsecret
   - zeroclaw-ha-mcp.yaml.externalsecret
+  - zeroclaw-homepage-widget.yaml.externalsecret
   - zeroclaw-karakeep-mcp.yaml.externalsecret
   - zeroclaw-miniflux-mcp.yaml.externalsecret
   - zeroclaw-secret-key.yaml.externalsecret
   - zeroclaw-servarr-secrets.yaml.externalsecret
   - zeroclaw-tandoor-mcp.yaml.externalsecret
-  - zeroclaw-trek-mcp.yaml.externalsecret
   - zeroclaw-telegram-arr-bot.yaml.externalsecret
   - zeroclaw-telegram-chef-bot.yaml.externalsecret
   - zeroclaw-telegram-coach-bot.yaml.externalsecret
@@ -24,4 +24,5 @@ resources:
   - zeroclaw-telegram-news-bot.yaml.externalsecret
   - zeroclaw-telegram-smart-homer-bot.yaml.externalsecret
   - zeroclaw-telegram-travel-agent-bot.yaml.externalsecret
+  - zeroclaw-trek-mcp.yaml.externalsecret
   - zeroclaw-yuvomi-mcp.yaml.externalsecret
