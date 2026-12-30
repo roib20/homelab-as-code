@@ -13,7 +13,7 @@ components:
 helmCharts:
   - name: miru
     repo: oci://ghcr.io/hononeko/charts
-    version: 2.11.0
+    version: 2.12.0
     releaseName: miru
     namespace: miru
     valuesFile: ../../base/values.yaml

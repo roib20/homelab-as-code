@@ -43,6 +43,11 @@ extraVolumes:
           path: "ca.crt"
       secretName: miru-postgres-ca
 
+integrations:
+  seerr:
+    externalUrl: "https://get.${FQDN_01}"
+    url: http://seerr.seerr.svc.cluster.local:80
+
 mediaServers:
   servers:
     - clientIdentifier: miru

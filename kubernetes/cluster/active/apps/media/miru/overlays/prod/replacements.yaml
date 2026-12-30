@@ -17,6 +17,7 @@
         name: miru-config
       fieldPaths:
         - "data.MEDIA_SERVER_JELLYFIN_EXTERNAL_URL"
+        - "data.SEERR_EXTERNAL_URL"
       options:
         delimiter: "."
         index: 1

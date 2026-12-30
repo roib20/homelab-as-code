@@ -24,6 +24,9 @@ mediaServers:
       enabled: false
   websocketEnabled: true
 
+requests:
+  allowTriage: false
+
 telemetry:
   enabled: false
 
