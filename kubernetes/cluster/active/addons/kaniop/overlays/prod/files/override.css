@@ -30,4 +30,5 @@
   main .col-md-3:has(img#transmute) { order: 28; }
   main .col-md-3:has(img#trek) { order: 29; }
   main .col-md-3:has(img#yuvomi) { order: 30; }
+  main .col-md-3:has(img#zeroclaw) { order: 31; }
 }
