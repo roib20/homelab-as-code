@@ -11,7 +11,7 @@ spec:
   kanidmRef:
     name: idm
     namespace: kaniop
-  origin: "https://zeroclaw.${FQDN_02}"
+  origin: "https://zeroclaw.${FQDN_02}/auth/sign-in/kanidm"
   redirectUrl:
     - "https://zeroclaw.${FQDN_02}/oidc/callback"
   scopeMap:
