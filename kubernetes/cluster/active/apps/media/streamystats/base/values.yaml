@@ -20,7 +20,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/fredrikburmester/streamystats-nextjs
-          tag: v2.23.1@sha256:224d2257e495d331a9a064ccd669745f0b0e6542f5436960b25366e87f4cd6fe
+          tag: v2.23.6@sha256:6165ad9a76ef5a6c5ecbf311c17cbc75d33a3589a2c201f97d28704010486744
         env:
           NODE_ENV: production
           HOSTNAME: 0.0.0.0
@@ -57,7 +57,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/fredrikburmester/streamystats-job-server
-          tag: v2.23.1@sha256:4e7546da8b3f9a55858f7ff06d9ac5ec2e2a72e1156150ad11a73d4c695c0235
+          tag: v2.23.6@sha256:307a1397f759f25f1d30e7abfd7fdc3551934c063bc8e28ea9650c7de4c83e24
         env:
           NODE_ENV: production
           HOST: 0.0.0.0
