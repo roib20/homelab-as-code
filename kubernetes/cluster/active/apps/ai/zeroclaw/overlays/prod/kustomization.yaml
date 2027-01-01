@@ -24,7 +24,7 @@ helmCharts:
     releaseName: zeroclaw
     repo: oci://ghcr.io/bjw-s-labs/helm
     valuesFile: ../../base/values.yaml
-    version: 5.4.0
+    version: 5.5.2
 kind: Kustomization
 namespace: zeroclaw
 replacements:
