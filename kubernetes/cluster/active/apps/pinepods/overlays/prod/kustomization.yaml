@@ -9,7 +9,7 @@ components:
 helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
-    version: 5.4.0
+    version: 5.5.2
     releaseName: pinepods
     namespace: pinepods
     valuesFile: ../../base/values.yaml
