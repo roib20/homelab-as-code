@@ -1,7 +1,7 @@
 ---
 image:
   repository: oci.trueforge.org/containerforge/qbittorrent
-  tag: 5.3.1@sha256:80e0ecf4456f210745f1b9e9386fe8a2d79de63598143788811474401e2a31a2
+  tag: 5.3.2@sha256:51c0b31affd2b71ae9d926a64bacee980ec03374c2577e3c1c40bd2b917bfeca
 qbitportforward:
   enabled: false
 service:
