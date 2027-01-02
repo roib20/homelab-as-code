@@ -1,0 +1,61 @@
+---
+auth:
+  oidc:
+    redirectUri: "https://miru.${FQDN_01}/api/v1/auth/oidc/callback"
+
+database:
+  engine: postgres
+  postgres:
+    url: "jdbc:postgresql://miru-postgres-rw.miru.svc:5432/miru?sslmode=verify-full&sslrootcert=/postgres-ca/ca.crt&channelBinding=require"
+    user: miru
+
+extraEnv:
+  - name: DATABASE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        key: password
+        name: miru-postgres-app
+  - name: OIDC_AUTH_HOST
+    value: "auth.${FQDN_01}"
+  - name: OIDC_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        key: CLIENT_ID
+        name: miru-kanidm-oauth2-credentials
+  - name: OIDC_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        key: CLIENT_SECRET
+        name: miru-kanidm-oauth2-credentials
+  - name: OIDC_ISSUER_URL
+    value: "https://$(OIDC_AUTH_HOST)/oauth2/openid/$(OIDC_CLIENT_ID)"
+
+extraVolumeMounts:
+  - mountPath: "/postgres-ca"
+    name: postgres-ca
+    readOnly: true
+
+extraVolumes:
+  - name: postgres-ca
+    secret:
+      items:
+        - key: ca.crt
+          path: "ca.crt"
+      secretName: miru-postgres-ca
+
+integrations:
+  seerr:
+    externalUrl: "https://get.${FQDN_01}"
+    url: http://seerr.seerr.svc.cluster.local:80
+
+mediaServers:
+  servers:
+    - clientIdentifier: miru
+      externalUrl: "https://media.${FQDN_01}"
+      key: jellyfin
+      slug: jellyfin
+      type: jellyfin
+      url: http://jellyfin.jellyfin.svc.cluster.local:8096
+
+telemetry:
+  enabled: true

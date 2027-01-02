@@ -1,0 +1,10 @@
+{
+  "annotations": {},
+  "appName": "miru",
+  "destName": "in-cluster",
+  "destNamespace": "miru",
+  "destServer": "https://kubernetes.default.svc",
+  "labels": {},
+  "project": "default",
+  "userGivenName": "miru"
+}

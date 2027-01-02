@@ -1,0 +1,36 @@
+---
+auth:
+  cookieSecure: "true"
+  mode: oidc
+  oidc:
+    adminGroups: admin
+    displayName: Kanidm
+    enabled: true
+    groupsClaim: miru_roles
+    scopes: openid,profile,email
+    userGroups: user
+
+existingSecret: miru-secrets
+
+integrations:
+  seerr:
+    enabled: true
+
+mediaServers:
+  features:
+    liveTv:
+      enabled: false
+    music:
+      enabled: false
+  websocketEnabled: true
+
+requests:
+  allowTriage: false
+
+telemetry:
+  enabled: false
+
+workload:
+  annotations:
+    configmap.reloader.stakater.com/reload: miru-config
+    secret.reloader.stakater.com/reload: "miru-kanidm-oauth2-credentials,miru-postgres-app,miru-postgres-ca,miru-secrets"

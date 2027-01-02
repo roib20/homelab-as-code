@@ -1,0 +1,39 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: miru-postgres
+spec:
+  instances: 2
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    podAntiAffinityType: required
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  storage:
+    size: 5Gi
+    storageClass: longhorn-cnpg
+  postgresql:
+    pg_hba:
+      - hostssl miru miru all scram-sha-256
+      - host all miru all reject
+  bootstrap:
+    initdb:
+      database: miru
+      owner: miru
+  managed:
+    services:
+      disabledDefaultServices:
+        - ro
+        - r
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: cnpg-backups
