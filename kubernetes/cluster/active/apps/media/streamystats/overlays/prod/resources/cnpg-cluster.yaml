@@ -28,10 +28,10 @@ spec:
     extensions:
       - name: pgvector
         image:
-          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-18-trixie
+          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-19-trixie
       - name: vchord
         image:
-          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-18
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
   bootstrap:
     initdb:
       database: streamystats
