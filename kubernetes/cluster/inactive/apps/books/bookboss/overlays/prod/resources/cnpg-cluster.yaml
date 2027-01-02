@@ -5,7 +5,7 @@ metadata:
   name: bookboss-postgres
   namespace: bookboss
 spec:
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
   instances: 1
   postgresql:
     pg_hba:

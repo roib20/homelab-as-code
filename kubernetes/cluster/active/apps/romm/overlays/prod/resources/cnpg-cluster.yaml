@@ -6,7 +6,7 @@ metadata:
   namespace: romm
 spec:
   instances: 2
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
   postgresql:
     pg_hba:
       - hostssl romm romm all scram-sha-256
