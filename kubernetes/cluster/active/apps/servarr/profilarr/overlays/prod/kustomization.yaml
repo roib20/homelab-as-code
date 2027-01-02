@@ -7,7 +7,7 @@ resources:
 helmCharts:
   - name: profilarr
     repo: oci://oci.trueforge.org/truecharts
-    version: 6.3.0
+    version: 6.4.0
     releaseName: profilarr
     namespace: servarr
     valuesFile: ../../base/values.yaml
