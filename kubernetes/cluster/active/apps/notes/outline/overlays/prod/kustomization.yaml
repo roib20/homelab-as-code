@@ -12,7 +12,7 @@ components:
 helmCharts:
   - name: outline
     repo: oci://oci.trueforge.org/truecharts
-    version: 24.4.0
+    version: 24.5.0
     releaseName: outline
     namespace: outline
     valuesFile: ../../base/values.yaml
