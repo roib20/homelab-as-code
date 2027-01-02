@@ -5,7 +5,7 @@ metadata:
   name: opengist-postgres
   namespace: opengist
 spec:
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
   instances: 2
   affinity:
     enablePodAntiAffinity: true
