@@ -9,7 +9,7 @@ resources:
 helmCharts:
   - name: mealie
     repo: oci://oci.trueforge.org/truecharts
-    version: 30.0.0
+    version: 30.1.0
     releaseName: mealie
     namespace: mealie
     valuesFile: ../../base/values.yaml
